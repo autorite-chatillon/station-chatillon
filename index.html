@@ -401,7 +401,7 @@
       renderApp();
       showView("view-app");
       const savedTab = localStorage.getItem("sc_last_tab") || "accueil";
-      if (savedTab === "admin" && !["Admin", "SuperAdmin"].includes(currentUser.role)) {
+      if (savedTab === "admin" && !["Admin Bureau", "Admin Opé", "Admin Tech"].includes(currentUser.role)) {
         switchMainTab("accueil");
       } else {
         switchMainTab(savedTab);
@@ -426,7 +426,7 @@
       document.getElementById("prof-login").textContent = currentUser.login;
       document.getElementById("prof-email").textContent = currentUser.email || "-";
       document.getElementById("prof-role").textContent = currentUser.role;
-      document.getElementById("btn-open-admin").classList.toggle("hidden", !["Admin", "SuperAdmin"].includes(currentUser.role));
+      document.getElementById("btn-open-admin").classList.toggle("hidden", !["Admin Bureau", "Admin Opé", "Admin Tech"].includes(currentUser.role));
 
       renderRecentActivities();
       renderShopCatalogue();
@@ -604,6 +604,19 @@
       const data = await apiCall({ action: "getAdminData", login: session.login, pin: session.pin });
       if (!data.ok) { alert(data.error); return; }
       adminData = data;
+      const perms = adminData.permissions || [];
+const tabButtons = document.querySelectorAll(".admin-tabs button");
+const tabKeys = ["commandes", "benevoles", "ajustements", "boutique", "stats", "parametres"];
+let firstAllowedBtn = null;
+
+tabKeys.forEach((key, idx) => {
+  const allowed = perms.includes(key);
+  if (tabButtons[idx]) {
+    tabButtons[idx].classList.toggle("hidden", !allowed);
+    if (allowed && !firstAllowedBtn) firstAllowedBtn = { key, btn: tabButtons[idx] };
+  }
+});
+if (firstAllowedBtn) switchAdminTab(firstAllowedBtn.key, firstAllowedBtn.btn);
       renderAdminCommandes();
       renderAdminBenevoles();
       renderAdminAjustements();
@@ -671,10 +684,15 @@
               ${u.solde != null ? `<span class="pill-pts" style="padding:2px 8px; font-size:11px; margin-left:4px;">${u.solde} pts</span>` : ""}
               <div style="font-size:12px; color:var(--muted); word-break:break-all;">${u.login} · ${u.email || "sans e-mail"}</div>
             </div>
-            <select style="width:auto; padding:6px 8px; font-size:12px; flex-shrink:0;" onchange="changeRole('${u.id}', this.value)">
-              <option value="Bénévole" ${u.role === "Bénévole" ? "selected" : ""}>Bénévole</option>
-              <option value="Admin" ${u.role === "Admin" || u.role === "SuperAdmin" ? "selected" : ""}>Admin</option>
-            </select>
+            const canEditRoles = (adminData.permissions || []).includes("roles");
+const roleControl = canEditRoles
+  ? `<select style="width:auto; padding:6px 8px; font-size:12px; flex-shrink:0;" onchange="changeRole('${u.id}', this.value)">
+      <option value="Bénévole" ${u.role === "Bénévole" ? "selected" : ""}>Bénévole</option>
+      <option value="Admin Bureau" ${u.role === "Admin Bureau" ? "selected" : ""}>Admin Bureau</option>
+      <option value="Admin Opé" ${u.role === "Admin Opé" ? "selected" : ""}>Admin Opé</option>
+      <option value="Admin Tech" ${u.role === "Admin Tech" ? "selected" : ""}>Admin Tech</option>
+    </select>`
+  : `<span class="badge">${u.role}</span>`;
           </div>
           <div class="admin-actions">
             <button class="btn-outline btn-sm" onclick="adminEditEmail('${u.id}', '${(u.email || "").replace(/'/g, "\\'")}')">E-mail</button>
