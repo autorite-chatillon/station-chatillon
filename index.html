@@ -249,6 +249,7 @@
         </div>
         <div class="row-between"><span>Rôle</span><strong id="prof-role">-</strong></div>
       </div>
+      <div id="profil-extra-list"></div>
       <button id="btn-open-admin" class="btn-primary hidden" onclick="switchMainTab('admin')">Ouvrir l'espace Admin</button>
       <button class="btn-outline" style="width:100%; margin-top:10px;" onclick="logout()">Se déconnecter</button>
     </div>
@@ -291,6 +292,10 @@
     <button id="nav-profil" onclick="switchMainTab('profil')"><span>👤</span><span>Profil</span></button>
   </div>
 
+<script src="profil.js"></script>
+<script src="ressources.js"></script>
+<script src="formation.js"></script>
+  
   <script src="ressources.js"></script>
   <script src="formation.js"></script>
   <script>
@@ -553,6 +558,17 @@
           <div class="item-desc" style="margin-top:4px;">${f.description || ""}</div>
           ${f.lien ? `<a href="${f.lien}" target="_blank" class="link-btn" style="margin:4px 0 0;">En savoir plus →</a>` : ""}
         </div>`).join("") || `<div class="card">Aucune formation listée.</div>`;
+
+      const profList = window.PROFIL_DATA || [];
+document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
+  <div class="card">
+    <div class="row-between" style="border:none; padding:0;">
+      <strong>${p.titre || ""}</strong>
+      ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+    </div>
+    ${p.description ? `<div class="item-desc" style="margin-top:4px;">${p.description}</div>` : ""}
+    ${p.lien ? `<a href="${p.lien}" target="_blank" class="link-btn" style="margin:4px 0 0;">Ouvrir →</a>` : ""}
+  </div>`).join("");
     }
 
     function switchMainTab(tab) {
@@ -662,12 +678,13 @@
     function renderAdminAjustements() {
       const opts = adminData.utilisateurs.map(u => `<option value="${u.id}|${u.prenom} ${u.nom}">${u.prenom} ${u.nom}</option>`).join("");
       const hist = adminData.ajustements.map(a => `
-        <div class="row-between">
-          <div>
-            <strong>${a.nom}</strong> (${a.points > 0 ? "+" : ""}${a.points} pts)
-            <div style="font-size:11px; color:var(--muted);">${a.motif} · par ${a.ajoutePar || "-"} le ${formatDateFR(a.date)}</div>
-          </div>
-        </div>`).join("") || `<div style="font-size:13px; color:var(--muted); padding:10px 0;">Aucun ajustement.</div>`;
+  <div class="row-between">
+    <div>
+      <strong>${a.nom}</strong> (${a.points > 0 ? "+" : ""}${a.points} pts)
+      <div style="font-size:11px; color:var(--muted);">${a.motif} · par ${a.ajoutePar || "-"} le ${formatDateFR(a.date)}</div>
+    </div>
+    <button class="btn-danger btn-sm" onclick="deleteAdjustment('${a.id}')">Supprimer</button>
+  </div>`).join("") || `<div style="font-size:13px; color:var(--muted); padding:10px 0;">Aucun ajustement.</div>`;
 
       document.getElementById("admin-ajustements").innerHTML = `
         <div class="info-box">
@@ -701,6 +718,12 @@
       else await loadAdmin();
     }
 
+    async function deleteAdjustment(id) {
+  if (!confirm("Supprimer définitivement cet ajustement ? Le solde du bénévole sera recalculé.")) return;
+  const res = await apiCall({ action: "deleteAdjustment", login: session.login, pin: session.pin, id });
+  if (!res.ok) alert(res.error);
+  else await loadAdmin();
+}
     function renderAdminBoutique() {
       const items = adminData.catalogue.map(i => `
         <div class="card">
