@@ -509,7 +509,7 @@
         const disabled = canAfford ? "" : "disabled";
         const cardClass = canAfford ? "card item-card card-affordable" : "card item-card";
         const img = item.imageUrl ? `<img class="item-img" src="${item.imageUrl}" alt="">` : "";
-        return `<div class="${cardClass}">
+return `<div class="${cardClass}">
           ${img}
           <div class="item-info">
             <div class="item-head">
@@ -518,6 +518,11 @@
                 <span class="item-cat">${item.categorie}</span>
                 <span class="badge">${item.cout} pts</span>
               </div>
+            </div>
+            <div class="item-desc">${item.description}</div>
+            <div class="item-footer">
+              ${sizeSelect}
+              <button class="btn-accent btn-sm btn-order" ${disabled} onclick="orderItem('${item.id}', ${item.tailles.length > 0})">Commander</button>
             </div>
           </div>
         </div>`;
