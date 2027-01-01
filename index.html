@@ -675,7 +675,7 @@ if (firstAllowedBtn) switchAdminTab(firstAllowedBtn.key, firstAllowedBtn.btn);
       await updateOrder(orderId, "Demandé");
     }
 
-    function renderAdminBenevoles() {
+   function renderAdminBenevoles() {
   const canEditRoles = (adminData.permissions || []).includes("roles");
   document.getElementById("admin-benevoles").innerHTML = adminData.utilisateurs.map(u => {
     const roleControl = canEditRoles
@@ -691,7 +691,6 @@ if (firstAllowedBtn) switchAdminTab(firstAllowedBtn.key, firstAllowedBtn.btn);
         <div class="row-between" style="border:none; padding:0;">
           <div style="min-width:0;">
             <strong>${u.prenom} ${u.nom}</strong>
-            ${u.solde != null ? `<span class="pill-pts" style="padding:2px 8px; font-size:11px; margin-left:4px;">${u.solde} pts</span>` : ""}
             <div style="font-size:12px; color:var(--muted); word-break:break-all;">${u.login} · ${u.email || "sans e-mail"}</div>
           </div>
           ${roleControl}
@@ -862,20 +861,68 @@ if (firstAllowedBtn) switchAdminTab(firstAllowedBtn.key, firstAllowedBtn.btn);
       await loadAdmin();
     }
 
-    function renderAdminStats() {
-      const s = adminData.stats || {};
-      document.getElementById("admin-stats").innerHTML = `
-        <div class="stats-grid">
-          <div class="stat-box"><div class="val">${s.totalBenevoles || 0}</div><div class="lbl">Bénévoles</div></div>
-          <div class="stat-box"><div class="val">${s.totalCommandes || 0}</div><div class="lbl">Commandes totales</div></div>
-          <div class="stat-box"><div class="val">${s.commandesTraitees || 0}</div><div class="lbl">Validées / Remises</div></div>
-          <div class="stat-box"><div class="val">${s.pointsDepenses || 0}</div><div class="lbl">Points dépensés</div></div>
+   function renderAdminStats() {
+  const s = adminData.stats || {};
+  document.getElementById("admin-stats").innerHTML = `
+    <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;">
+      <div class="card">
+        <div style="font-size:22px; font-weight:700;">${s.totalCommandes || 0}</div>
+        <div style="font-size:12px; color:var(--muted);">Commandes totales</div>
+      </div>
+      <div class="card">
+        <div style="font-size:22px; font-weight:700;">${s.commandesEnAttente || 0}</div>
+        <div style="font-size:12px; color:var(--muted);">En attente</div>
+      </div>
+      <div class="card">
+        <div style="font-size:22px; font-weight:700;">${s.commandesTraitees || 0}</div>
+        <div style="font-size:12px; color:var(--muted);">Traitées</div>
+      </div>
+      <div class="card">
+        <div style="font-size:22px; font-weight:700;">${s.pointsDepenses || 0}</div>
+        <div style="font-size:12px; color:var(--muted);">Points dépensés</div>
+      </div>
+      <div class="card" style="grid-column:span 2; cursor:pointer;" onclick="toggleStatsBenevoles()" title="Cliquer pour voir le détail des points">
+        <div class="row-between" style="border:none; padding:0;">
+          <div>
+            <div style="font-size:22px; font-weight:700;">${s.totalBenevoles || 0}</div>
+            <div style="font-size:12px; color:var(--muted);">Bénévoles inscrits</div>
+          </div>
+          <span style="font-size:13px; color:var(--muted);">Voir les points ▾</span>
         </div>
-        <div class="card">
-          <div class="item-desc">Commandes en attente : <strong>${s.commandesEnAttente || 0}</strong></div>
-        </div>`;
-    }
+      </div>
+    </div>
+    <div id="stats-benevoles-list" class="hidden" style="margin-top:12px;"></div>
+  `;
+}
 
+    function toggleStatsBenevoles() {
+  const container = document.getElementById("stats-benevoles-list");
+  if (!container) return;
+
+  // Si déjà visible, on referme
+  if (!container.classList.contains("hidden")) {
+    container.classList.add("hidden");
+    return;
+  }
+
+  // Tri des bénévoles du plus grand solde au plus petit
+  const sorted = [...(adminData.utilisateurs || [])].sort(
+    (a, b) => (Number(b.solde) || 0) - (Number(a.solde) || 0)
+  );
+
+  container.innerHTML = `
+    <div class="card">
+      <div style="font-weight:700; margin-bottom:8px;">Points par bénévole (${sorted.length})</div>
+      ${sorted.map(u => `
+        <div class="row-between" style="padding:6px 0; border-bottom:1px solid #eee;">
+          <span>${u.prenom} ${u.nom}</span>
+          <span class="pill-pts" style="padding:2px 8px; font-size:12px;">${u.solde != null ? u.solde : 0} pts</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  container.classList.remove("hidden");
+}
     function renderAdminParametres() {
       const p = adminData.parametres || {};
       document.getElementById("admin-parametres").innerHTML = `
