@@ -32,7 +32,19 @@
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; -webkit-font-smoothing: antialiased; }
     .container { max-width: 500px; margin: 0 auto; padding: 18px 16px; }
     .hidden { display: none !important; }
-    .splash { text-align: center; padding-top: 120px; color: var(--muted); font-size: 14px; }
+
+    /* Spinner / Cercle qui tourne */
+    .spinner {
+      width: 36px; height: 36px; border: 3px solid var(--border);
+      border-top-color: var(--navy); border-radius: 50%;
+      animation: spin 0.75s linear infinite; margin: 0 auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .splash { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 140px; gap: 12px; color: var(--muted); font-size: 13px; }
+    .loader-overlay {
+      position: fixed; inset: 0; background: rgba(248,250,252,0.7);
+      backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 200;
+    }
 
     /* Auth */
     .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px 22px; margin-top: 56px; }
@@ -46,11 +58,13 @@
     input:focus, select:focus { border-color: var(--navy); }
     button {
       border: 0; border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 600;
-      cursor: pointer; transition: opacity .15s;
+      cursor: pointer; transition: opacity .15s, background .15s;
     }
     button:active { opacity: .82; }
+    button:disabled { cursor: not-allowed; opacity: 1; }
     .btn-primary { width: 100%; background: var(--navy); color: #fff; margin-top: 16px; }
     .btn-accent { background: var(--navy); color: #fff; }
+    .btn-accent:disabled { background: #cbd5e1; color: #64748b; }
     .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-ok { background: var(--ok); color: #fff; }
@@ -76,8 +90,8 @@
     .link-btn { display: inline-block; color: var(--navy); font-size: 13px; font-weight: 600; text-decoration: none; margin: 8px 0 14px; cursor: pointer; background: none; border: none; padding: 0; }
 
     /* Cards & Lists */
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 10px; }
-    .section-title { font-size: 15px; font-weight: 700; margin: 18px 0 10px; color: var(--navy); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+    .section-title { font-size: 16px; font-weight: 700; margin: 18px 0 10px; color: var(--navy); }
     .tabs-inline { display: flex; gap: 6px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
     .tabs-inline button { flex: 1; padding: 8px; font-size: 13px; border-radius: 9px; background: transparent; color: var(--muted); }
     .tabs-inline button.active { background: #fff; color: var(--navy); }
@@ -85,19 +99,21 @@
     /* Boutique */
     .item-card { display: flex; gap: 12px; align-items: flex-start; }
     .item-img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #f1f5f9; flex-shrink: 0; }
-    .item-info { flex: 1; }
+    .item-info { flex: 1; min-width: 0; }
     .item-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
     .item-name { font-size: 15px; font-weight: 700; margin: 2px 0; }
     .item-desc { font-size: 12px; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
     .item-footer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .item-footer .btn-order { margin-left: auto; }
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #f1f5f9; color: var(--navy); }
     .badge.ok { background: #d1fae5; color: #065f46; }
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.err { background: #fee2e2; color: #991b1b; }
 
     /* Rows */
-    .row-between { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; gap: 10px; }
     .row-between:last-child { border-bottom: none; }
+    .card.row-between { padding: 14px 16px; border-bottom: 1px solid var(--border); }
 
     /* Bottom Nav */
     .bottom-nav {
@@ -121,13 +137,21 @@
     .admin-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
     .admin-tabs button { white-space: nowrap; font-size: 12px; padding: 8px 12px; background: #e2e8f0; color: var(--navy); border-radius: 999px; }
     .admin-tabs button.active { background: var(--navy); color: #fff; }
+    .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   </style>
 </head>
 <body>
 
-  <!-- ===================== ÉCRAN DE CHARGEMENT ===================== -->
+  <!-- ===================== LOADER GLOBAL (CERCLE QUI TOURNE) ===================== -->
+  <div id="loader-overlay" class="loader-overlay hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- ===================== ÉCRAN DE CHARGEMENT INITIAL ===================== -->
   <div id="view-loading" class="container hidden">
-    <div class="splash">Chargement de Station Châtillon…</div>
+    <div class="splash">
+      <div class="spinner"></div>
+    </div>
   </div>
 
   <!-- ===================== ÉCRAN CONNEXION ===================== -->
@@ -158,13 +182,13 @@
 
   <!-- ===================== APPLICATION PRINCIPALE ===================== -->
   <div id="view-app" class="container hidden">
-    <div class="topbar">
-      <h2 id="hello-title">Bonjour</h2>
-      <div class="pill-pts" id="top-pts">0 pts</div>
-    </div>
-
-    <!-- TAB 1: ACCUEIL (+ BOUTIQUE + 3 DERNIÈRES ACTIVITÉS) -->
+    <!-- TAB 1: ACCUEIL (Bonjour + pts UNIQUEMENT ici) -->
     <div id="tab-accueil">
+      <div class="topbar">
+        <h2 id="hello-title">Bonjour</h2>
+        <div class="pill-pts" id="top-pts">0 pts</div>
+      </div>
+
       <div class="hero-card">
         <div class="hero-label">Solde disponible</div>
         <div class="hero-value" id="solde-value">0 pts</div>
@@ -178,7 +202,7 @@
       <button class="link-btn" onclick="openActivitiesModal()">Toutes mes activités →</button>
 
       <div class="section-title" style="margin-top:6px;">Dernières activités</div>
-      <div class="card" id="recent-activities-list" style="padding:4px 14px;"></div>
+      <div class="card" id="recent-activities-list" style="padding:4px 16px;"></div>
 
       <div class="section-title">Boutique &amp; Commandes</div>
       <div class="tabs-inline">
@@ -192,22 +216,28 @@
 
     <!-- TAB 2: RESSOURCES (ressources.js) -->
     <div id="tab-docs" class="hidden">
-      <div class="section-title" style="margin-top:4px;">Ressources</div>
+      <div class="section-title" style="margin-top:0;">Ressources</div>
       <div id="ressources-list"></div>
     </div>
 
     <!-- TAB 3: FORMATION (formation.js) -->
     <div id="tab-formation" class="hidden">
-      <div class="section-title" style="margin-top:4px;">Formation</div>
+      <div class="section-title" style="margin-top:0;">Formation</div>
       <div id="formation-list"></div>
     </div>
 
     <!-- TAB 4: PROFIL -->
     <div id="tab-profil" class="hidden">
-      <div class="section-title" style="margin-top:4px;">Mon profil</div>
-      <div class="card" style="padding:4px 14px;">
+      <div class="section-title" style="margin-top:0;">Mon profil</div>
+      <div class="card" style="padding:4px 16px;">
         <div class="row-between"><span>Identifiant</span><strong id="prof-login">-</strong></div>
-        <div class="row-between"><span>E-mail</span><strong id="prof-email">-</strong></div>
+        <div class="row-between">
+          <span>E-mail</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong id="prof-email">-</strong>
+            <button class="btn-outline btn-sm" onclick="editMyEmail()">Modifier</button>
+          </div>
+        </div>
         <div class="row-between"><span>Rôle</span><strong id="prof-role">-</strong></div>
       </div>
       <button id="btn-open-admin" class="btn-primary hidden" onclick="switchMainTab('admin')">Ouvrir l'espace Admin</button>
@@ -216,7 +246,7 @@
 
     <!-- TAB ADMIN -->
     <div id="tab-admin" class="hidden">
-      <div class="section-title" style="margin-top:4px;">Espace Admin</div>
+      <div class="section-title" style="margin-top:0;">Espace Admin</div>
       <div class="admin-tabs">
         <button class="active" onclick="switchAdminTab('commandes', this)">Commandes</button>
         <button onclick="switchAdminTab('benevoles', this)">Bénévoles</button>
@@ -261,14 +291,25 @@
     let currentUser = null;
     let volunteerData = null;
     let adminData = null;
+    let activeLoads = 0;
 
-    async function apiCall(payload) {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return res.json();
+    function setLoading(show) {
+      activeLoads = Math.max(0, activeLoads + (show ? 1 : -1));
+      document.getElementById("loader-overlay").classList.toggle("hidden", activeLoads === 0);
+    }
+
+    async function apiCall(payload, useOverlay = true) {
+      if (useOverlay) setLoading(true);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } finally {
+        if (useOverlay) setLoading(false);
+      }
     }
 
     function showView(id) {
@@ -296,7 +337,7 @@
       localStorage.setItem("sc_session", JSON.stringify(session));
       currentUser = data.user;
       if (currentUser.needsEmail) showView("view-email");
-      else await loadApp();
+      else await loadApp(true);
     }
 
     async function saveFirstEmail() {
@@ -306,21 +347,39 @@
       const data = await apiCall({ action: "saveEmail", login: session.login, pin: session.pin, email });
       if (!data.ok) { errEl.textContent = data.error; return; }
       currentUser.email = data.email;
-      await loadApp();
+      await loadApp(true);
+    }
+
+    async function editMyEmail() {
+      const newEmail = prompt("Nouvelle adresse e-mail :", currentUser.email || "");
+      if (newEmail === null) return;
+      const trimmed = newEmail.trim();
+      if (!trimmed.includes("@")) { alert("Adresse e-mail invalide."); return; }
+      const data = await apiCall({ action: "saveEmail", login: session.login, pin: session.pin, email: trimmed });
+      if (!data.ok) { alert(data.error); return; }
+      currentUser.email = data.email;
+      document.getElementById("prof-email").textContent = currentUser.email;
     }
 
     function logout() {
       localStorage.removeItem("sc_session");
+      localStorage.removeItem("sc_last_tab");
       session = null; currentUser = null;
       showView("view-login");
     }
 
-    async function loadApp() {
-      const data = await apiCall({ action: "getVolunteerData", login: session.login, pin: session.pin });
+    async function loadApp(isInitial = false) {
+      const data = await apiCall({ action: "getVolunteerData", login: session.login, pin: session.pin }, !isInitial);
       if (!data.ok) { logout(); return; }
       volunteerData = data;
       renderApp();
       showView("view-app");
+      const savedTab = localStorage.getItem("sc_last_tab") || "accueil";
+      if (savedTab === "admin" && !["Admin", "SuperAdmin"].includes(currentUser.role)) {
+        switchMainTab("accueil");
+      } else {
+        switchMainTab(savedTab);
+      }
     }
 
     function renderApp() {
@@ -402,7 +461,7 @@
               ${item.tailles.map(t => `<option value="${t}">${t}</option>`).join("")}
             </select>` : "";
         const disabled = solde < item.cout ? "disabled" : "";
-        const img = item.imageUrl ? `<img class="item-img" src="${item.imageUrl}" alt="">` : `<div class="item-img"></div>`;
+        const img = item.imageUrl ? `<img class="item-img" src="${item.imageUrl}" alt="">` : "";
         return `<div class="card item-card">
           ${img}
           <div class="item-info">
@@ -412,7 +471,7 @@
             <div class="item-footer">
               <span class="badge">${item.cout} pts</span>
               ${sizeSelect}
-              <button class="btn-accent btn-sm" ${disabled} onclick="orderItem('${item.id}', ${item.tailles.length > 0})">Commander</button>
+              <button class="btn-accent btn-sm btn-order" ${disabled} onclick="orderItem('${item.id}', ${item.tailles.length > 0})">Commander</button>
             </div>
           </div>
         </div>`;
@@ -485,6 +544,7 @@
     }
 
     function switchMainTab(tab) {
+      localStorage.setItem("sc_last_tab", tab);
       ["accueil", "docs", "formation", "profil", "admin"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
       });
@@ -539,7 +599,7 @@
 
       document.getElementById("admin-commandes").innerHTML =
         `<div class="section-title">En attente</div>${pendingHtml}
-         <div class="section-title">Historique traité</div><div class="card" style="padding:4px 14px;">${histHtml}</div>`;
+         <div class="section-title">Historique traité</div><div class="card" style="padding:4px 16px;">${histHtml}</div>`;
     }
 
     async function updateOrder(orderId, statut) {
@@ -550,19 +610,30 @@
 
     function renderAdminBenevoles() {
       document.getElementById("admin-benevoles").innerHTML = adminData.utilisateurs.map(u => `
-        <div class="card row-between">
-          <div>
-            <strong>${u.prenom} ${u.nom}</strong>
-            <div style="font-size:12px; color:var(--muted);">${u.login} · ${u.email || "sans e-mail"}</div>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <select style="width:auto; padding:6px; font-size:12px;" onchange="changeRole('${u.id}', this.value)">
+        <div class="card">
+          <div class="row-between" style="border:none; padding:0;">
+            <div style="min-width:0;">
+              <strong>${u.prenom} ${u.nom}</strong>
+              <div style="font-size:12px; color:var(--muted); word-break:break-all;">${u.login} · ${u.email || "sans e-mail"}</div>
+            </div>
+            <select style="width:auto; padding:6px 8px; font-size:12px; flex-shrink:0;" onchange="changeRole('${u.id}', this.value)">
               <option value="Bénévole" ${u.role === "Bénévole" ? "selected" : ""}>Bénévole</option>
               <option value="Admin" ${u.role === "Admin" || u.role === "SuperAdmin" ? "selected" : ""}>Admin</option>
             </select>
-            <button class="btn-outline btn-sm" onclick="resetPin('${u.id}')">PIN</button>
+          </div>
+          <div class="admin-actions">
+            <button class="btn-outline btn-sm" onclick="adminEditEmail('${u.id}', '${(u.email || "").replace(/'/g, "\\'")}')">E-mail</button>
+            <button class="btn-outline btn-sm" onclick="resetPin('${u.id}')">Nouveau PIN</button>
           </div>
         </div>`).join("");
+    }
+
+    async function adminEditEmail(userId, currentEmail) {
+      const newEmail = prompt("Adresse e-mail du bénévole :", currentEmail);
+      if (newEmail === null) return;
+      const res = await apiCall({ action: "updateUserEmail", login: session.login, pin: session.pin, userId, email: newEmail.trim() });
+      if (!res.ok) alert(res.error);
+      else await loadAdmin();
     }
 
     async function changeRole(userId, role) {
@@ -594,7 +665,7 @@
           <button class="btn-primary" onclick="submitAdjustment()">Ajouter l'ajustement</button>
         </div>
         <div class="section-title">Historique des ajustements</div>
-        <div class="card" style="padding:4px 14px;">${hist}</div>`;
+        <div class="card" style="padding:4px 16px;">${hist}</div>`;
     }
 
     async function submitAdjustment() {
@@ -608,16 +679,23 @@
 
     function renderAdminBoutique() {
       const items = adminData.catalogue.map(i => `
-        <div class="card row-between">
-          <div>
-            <strong>${i.nom}</strong> (${i.cout} pts · ${i.categorie})
-            <div style="font-size:11px; color:var(--muted);">Tailles : ${i.tailles || "aucune"} · Actif : ${i.actif}</div>
+        <div class="card">
+          <div class="row-between" style="border:none; padding:0;">
+            <div>
+              <strong>${i.nom}</strong> (${i.cout} pts · ${i.categorie})
+              <div style="font-size:11px; color:var(--muted);">Tailles : ${i.tailles || "aucune"} · Actif : ${i.actif}</div>
+            </div>
           </div>
-          <button class="btn-outline btn-sm" onclick="toggleItem('${i.id}','${i.actif === "Oui" ? "Non" : "Oui"}')">${i.actif === "Oui" ? "Désactiver" : "Activer"}</button>
+          <div class="admin-actions">
+            <button class="btn-outline btn-sm" onclick="editCatalogueItem('${i.id}')">Modifier</button>
+            <button class="btn-outline btn-sm" onclick="toggleItem('${i.id}','${i.actif === "Oui" ? "Non" : "Oui"}')">${i.actif === "Oui" ? "Désactiver" : "Activer"}</button>
+            <button class="btn-danger btn-sm" onclick="deleteCatalogueItem('${i.id}')">Supprimer</button>
+          </div>
         </div>`).join("");
 
       document.getElementById("admin-boutique").innerHTML = `
         <div class="card">
+          <input id="cat-id" type="hidden" />
           <label>Catégorie</label>
           <select id="cat-cat"><option>Goodies</option><option>Formation</option><option>Uniforme</option></select>
           <label>Nom</label><input id="cat-nom" type="text" />
@@ -625,22 +703,59 @@
           <label>Coût (pts)</label><input id="cat-cout" type="number" />
           <label>URL Image (optionnel)</label><input id="cat-img" type="url" />
           <label>Tailles disponibles (séparées par virgules, optionnel)</label><input id="cat-tailles" type="text" placeholder="S, M, L, XL" />
-          <button class="btn-primary" onclick="addCatalogueItem()">Ajouter l'article</button>
+          <button id="cat-submit-btn" class="btn-primary" onclick="saveCatalogueForm()">Ajouter l'article</button>
+          <button id="cat-cancel-btn" class="btn-outline hidden" style="width:100%; margin-top:8px;" onclick="resetCatalogueForm()">Annuler la modification</button>
         </div>
         <div class="section-title">Articles existants</div>${items}`;
     }
 
-    async function addCatalogueItem() {
+    function editCatalogueItem(id) {
+      const i = adminData.catalogue.find(x => x.id === id);
+      if (!i) return;
+      document.getElementById("cat-id").value = i.id;
+      document.getElementById("cat-cat").value = i.categorie;
+      document.getElementById("cat-nom").value = i.nom;
+      document.getElementById("cat-desc").value = i.description;
+      document.getElementById("cat-cout").value = i.cout;
+      document.getElementById("cat-img").value = i.imageUrl;
+      document.getElementById("cat-tailles").value = i.tailles;
+      document.getElementById("cat-submit-btn").textContent = "Enregistrer les modifications";
+      document.getElementById("cat-cancel-btn").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetCatalogueForm() {
+      document.getElementById("cat-id").value = "";
+      document.getElementById("cat-nom").value = "";
+      document.getElementById("cat-desc").value = "";
+      document.getElementById("cat-cout").value = "";
+      document.getElementById("cat-img").value = "";
+      document.getElementById("cat-tailles").value = "";
+      document.getElementById("cat-submit-btn").textContent = "Ajouter l'article";
+      document.getElementById("cat-cancel-btn").classList.add("hidden");
+    }
+
+    async function saveCatalogueForm() {
+      const id = document.getElementById("cat-id").value.trim();
+      const existing = id ? adminData.catalogue.find(x => x.id === id) : null;
       const res = await apiCall({
         action: "saveCatalogueItem", login: session.login, pin: session.pin,
+        id: id || undefined,
         categorie: document.getElementById("cat-cat").value,
         nom: document.getElementById("cat-nom").value.trim(),
         description: document.getElementById("cat-desc").value.trim(),
         cout: Number(document.getElementById("cat-cout").value),
         imageUrl: document.getElementById("cat-img").value.trim(),
         tailles: document.getElementById("cat-tailles").value.trim(),
-        actif: "Oui"
+        actif: existing ? existing.actif : "Oui"
       });
+      if (!res.ok) alert(res.error);
+      else await loadAdmin();
+    }
+
+    async function deleteCatalogueItem(id) {
+      if (!confirm("Supprimer définitivement cet article ?")) return;
+      const res = await apiCall({ action: "deleteCatalogueItem", login: session.login, pin: session.pin, id });
       if (!res.ok) alert(res.error);
       else await loadAdmin();
     }
@@ -687,11 +802,11 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
 
-    // Démarrage propre sans flash de connexion
+    // Démarrage propre avec spinner et restauration du dernier onglet
     if (session) {
       showView("view-loading");
-      apiCall({ action: "login", login: session.login, pin: session.pin }).then(d => {
-        if (d.ok) { currentUser = d.user; loadApp(); }
+      apiCall({ action: "login", login: session.login, pin: session.pin }, false).then(d => {
+        if (d.ok) { currentUser = d.user; loadApp(true); }
         else logout();
       });
     } else {
