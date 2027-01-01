@@ -589,11 +589,19 @@
         </div>`).join("");
     }
 
-   function switchMainTab(tab, refresh = true) {
-  // ... garde ton code existant qui affiche le bon onglet et sauvegarde sc_last_tab ...
+function switchMainTab(tab, refresh = true) {
   localStorage.setItem("sc_last_tab", tab);
 
-  // Rafraîchit en arrière-plan à chaque clic utilisateur sur un onglet
+  // 1. Afficher le bon onglet et cacher les autres
+  ["accueil", "boutique", "ressources", "admin"].forEach(t => {
+    const panel = document.getElementById("tab-" + t);
+    if (panel) panel.classList.toggle("hidden", t !== tab);
+
+    const btn = document.getElementById("nav-" + t);
+    if (btn) btn.classList.toggle("active", t === tab);
+  });
+
+  // 2. Rafraîchir en arrière-plan à chaque clic utilisateur
   if (refresh && session) {
     refreshAppSilently();
   }
