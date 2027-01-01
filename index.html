@@ -432,6 +432,7 @@
       renderShopCatalogue();
       renderShopCommandes();
       renderStaticFiles();
+      if (window.renderRessources) renderRessources(appData.ressources || []);
     }
 
     function renderRecentActivities() {
@@ -977,5 +978,6 @@ if (firstAllowedBtn) switchAdminTab(firstAllowedBtn.key, firstAllowedBtn.btn);
       showView("view-login");
     }
   </script>
+  <script src="ressources.js"></script>
 </body>
 </html>
