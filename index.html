@@ -866,7 +866,7 @@ if (firstAllowedBtn) switchAdminTab(firstAllowedBtn.key, firstAllowedBtn.btn);
       const item = adminData.catalogue.find(i => i.id === id);
       if (!item) return;
       await apiCall({ action: "saveCatalogueItem", login: session.login, pin: session.pin, ...item, actif });
-      await loadAdmin();
+      switchAdminTab("catalogue");
     }
 
    function renderAdminStats() {
