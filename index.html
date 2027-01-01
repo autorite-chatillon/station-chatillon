@@ -9,7 +9,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#1e3a8a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -20,7 +20,11 @@
       --bg: #f8fafc;
       --card: #ffffff;
       --navy: #0f172a;
-      --accent: #ea580c;
+      --blue: #1e3a8a;
+      --blue-bright: #2563eb;
+      --orange: #ea580c;
+      --orange-soft: #ffedd5;
+      --orange-border: #fdba74;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
@@ -33,37 +37,37 @@
     .container { max-width: 500px; margin: 0 auto; padding: 18px 16px; }
     .hidden { display: none !important; }
 
-    /* Spinner / Cercle qui tourne */
+    /* Spinner / Cercle qui tourne sur fond flouté */
     .spinner {
-      width: 36px; height: 36px; border: 3px solid var(--border);
-      border-top-color: var(--navy); border-radius: 50%;
+      width: 38px; height: 38px; border: 3px solid rgba(30, 58, 138, 0.18);
+      border-top-color: var(--orange); border-radius: 50%;
       animation: spin 0.75s linear infinite; margin: 0 auto;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .splash { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 140px; gap: 12px; color: var(--muted); font-size: 13px; }
     .loader-overlay {
-      position: fixed; inset: 0; background: rgba(248,250,252,0.7);
-      backdrop-filter: blur(2px); display: flex; align-items: center; justify-content: center; z-index: 200;
+      position: fixed; inset: 0; background: rgba(248, 250, 252, 0.65);
+      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; z-index: 200;
     }
 
     /* Auth */
     .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px 22px; margin-top: 56px; }
-    .auth-card h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.4px; }
+    .auth-card h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.4px; color: var(--blue); }
     .auth-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.45; }
     label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; color: var(--text); }
     input, select, textarea {
       width: 100%; padding: 12px 13px; border: 1px solid var(--border); border-radius: 12px;
       font-size: 15px; background: #fff; color: var(--text); outline: none;
     }
-    input:focus, select:focus { border-color: var(--navy); }
+    input:focus, select:focus { border-color: var(--blue-bright); }
     button {
       border: 0; border-radius: 12px; padding: 12px 16px; font-size: 14px; font-weight: 600;
-      cursor: pointer; transition: opacity .15s, background .15s;
+      cursor: pointer; transition: opacity .15s, background .15s, transform .1s;
     }
     button:active { opacity: .82; }
     button:disabled { cursor: not-allowed; opacity: 1; }
-    .btn-primary { width: 100%; background: var(--navy); color: #fff; margin-top: 16px; }
-    .btn-accent { background: var(--navy); color: #fff; }
+    .btn-primary { width: 100%; background: var(--blue); color: #fff; margin-top: 16px; }
+    .btn-accent { background: var(--orange); color: #fff; }
     .btn-accent:disabled { background: #cbd5e1; color: #64748b; }
     .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #fff; }
@@ -71,36 +75,43 @@
     .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 10px; }
     .error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; }
 
-    /* Header & Solde épuré */
+    /* Header & Solde coloré (DA Bleu & Orange) */
     .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .topbar h2 { margin: 0; font-size: 22px; letter-spacing: -0.3px; }
-    .pill-pts { background: #e2e8f0; color: var(--navy); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .topbar h2 { margin: 0; font-size: 22px; letter-spacing: -0.3px; color: var(--navy); }
+    .pill-pts { background: var(--orange-soft); color: #c2410c; border: 1px solid var(--orange-border); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
     .hero-card {
-      background: var(--navy);
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
       color: #fff; border-radius: 20px; padding: 24px 22px; margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
     }
-    .hero-label { font-size: 13px; opacity: .72; font-weight: 500; }
+    .hero-label { font-size: 13px; opacity: .85; font-weight: 500; }
     .hero-value { font-size: 40px; font-weight: 800; margin-top: 4px; letter-spacing: -1px; }
 
-    /* 3 Tuiles épurées */
+    /* 3 Tuiles */
     .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 6px; }
     .tile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 8px; text-align: center; }
-    .tile .num { font-size: 22px; font-weight: 800; color: var(--navy); }
+    .tile .num { font-size: 22px; font-weight: 800; color: var(--blue); }
     .tile .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 500; }
-    .link-btn { display: inline-block; color: var(--navy); font-size: 13px; font-weight: 600; text-decoration: none; margin: 8px 0 14px; cursor: pointer; background: none; border: none; padding: 0; }
+    .link-btn { display: inline-block; color: var(--blue-bright); font-size: 13px; font-weight: 600; text-decoration: none; margin: 8px 0 14px; cursor: pointer; background: none; border: none; padding: 0; }
 
     /* Cards & Lists */
     .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
+    .card-affordable { border-color: var(--orange-border); box-shadow: 0 0 0 1px var(--orange-soft); }
+    .info-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a;
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; font-size: 12.5px; line-height: 1.5;
+    }
+    .info-box strong { display: block; margin-bottom: 4px; font-size: 13px; }
     .section-title { font-size: 16px; font-weight: 700; margin: 18px 0 10px; color: var(--navy); }
     .tabs-inline { display: flex; gap: 6px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
     .tabs-inline button { flex: 1; padding: 8px; font-size: 13px; border-radius: 9px; background: transparent; color: var(--muted); }
-    .tabs-inline button.active { background: #fff; color: var(--navy); }
+    .tabs-inline button.active { background: #fff; color: var(--blue); }
 
     /* Boutique */
     .item-card { display: flex; gap: 12px; align-items: flex-start; }
     .item-img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #f1f5f9; flex-shrink: 0; }
     .item-info { flex: 1; min-width: 0; }
-    .item-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); }
+    .item-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--orange); }
     .item-name { font-size: 15px; font-weight: 700; margin: 2px 0; }
     .item-desc { font-size: 12px; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
     .item-footer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
@@ -125,7 +136,7 @@
       background: transparent; color: var(--muted); font-size: 11px; font-weight: 600;
       padding: 6px 12px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
-    .bottom-nav button.active { color: var(--navy); background: #f1f5f9; }
+    .bottom-nav button.active { color: var(--blue); background: #eff6ff; }
 
     /* Modal */
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
@@ -136,22 +147,15 @@
     /* Admin Subnav */
     .admin-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
     .admin-tabs button { white-space: nowrap; font-size: 12px; padding: 8px 12px; background: #e2e8f0; color: var(--navy); border-radius: 999px; }
-    .admin-tabs button.active { background: var(--navy); color: #fff; }
+    .admin-tabs button.active { background: var(--blue); color: #fff; }
     .admin-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   </style>
 </head>
 <body>
 
-  <!-- ===================== LOADER GLOBAL (CERCLE QUI TOURNE) ===================== -->
+  <!-- ===================== LOADER GLOBAL FLOUTÉ (SPINNER) ===================== -->
   <div id="loader-overlay" class="loader-overlay hidden">
     <div class="spinner"></div>
-  </div>
-
-  <!-- ===================== ÉCRAN DE CHARGEMENT INITIAL ===================== -->
-  <div id="view-loading" class="container hidden">
-    <div class="splash">
-      <div class="spinner"></div>
-    </div>
   </div>
 
   <!-- ===================== ÉCRAN CONNEXION ===================== -->
@@ -313,7 +317,7 @@
     }
 
     function showView(id) {
-      ["view-loading", "view-login", "view-email", "view-app"].forEach(v => document.getElementById(v).classList.add("hidden"));
+      ["view-login", "view-email", "view-app"].forEach(v => document.getElementById(v).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       document.getElementById("bottom-nav").classList.toggle("hidden", id !== "view-app");
     }
@@ -337,7 +341,7 @@
       localStorage.setItem("sc_session", JSON.stringify(session));
       currentUser = data.user;
       if (currentUser.needsEmail) showView("view-email");
-      else await loadApp(true);
+      else await loadApp();
     }
 
     async function saveFirstEmail() {
@@ -347,7 +351,7 @@
       const data = await apiCall({ action: "saveEmail", login: session.login, pin: session.pin, email });
       if (!data.ok) { errEl.textContent = data.error; return; }
       currentUser.email = data.email;
-      await loadApp(true);
+      await loadApp();
     }
 
     async function editMyEmail() {
@@ -368,8 +372,8 @@
       showView("view-login");
     }
 
-    async function loadApp(isInitial = false) {
-      const data = await apiCall({ action: "getVolunteerData", login: session.login, pin: session.pin }, !isInitial);
+    async function loadApp(useOverlay = true) {
+      const data = await apiCall({ action: "getVolunteerData", login: session.login, pin: session.pin }, useOverlay);
       if (!data.ok) { logout(); return; }
       volunteerData = data;
       renderApp();
@@ -460,9 +464,11 @@
               <option value="">Taille...</option>
               ${item.tailles.map(t => `<option value="${t}">${t}</option>`).join("")}
             </select>` : "";
-        const disabled = solde < item.cout ? "disabled" : "";
+        const canAfford = solde >= item.cout;
+        const disabled = canAfford ? "" : "disabled";
+        const cardClass = canAfford ? "card item-card card-affordable" : "card item-card";
         const img = item.imageUrl ? `<img class="item-img" src="${item.imageUrl}" alt="">` : "";
-        return `<div class="card item-card">
+        return `<div class="${cardClass}">
           ${img}
           <div class="item-info">
             <div class="item-cat">${item.categorie}</div>
@@ -486,7 +492,6 @@
       }
       const res = await apiCall({ action: "createOrder", login: session.login, pin: session.pin, itemId, taille });
       if (!res.ok) { alert(res.error); return; }
-      alert("Commande enregistrée !");
       await loadApp();
       switchShopTab("commandes");
     }
@@ -658,6 +663,12 @@
         </div>`).join("") || `<div style="font-size:13px; color:var(--muted); padding:10px 0;">Aucun ajustement.</div>`;
 
       document.getElementById("admin-ajustements").innerHTML = `
+        <div class="info-box">
+          <strong>Rappel du barème (pour majorations / corrections)</strong>
+          Poste antenne : <b>+10 pts</b> · Poste nuit standard : <b>+15 pts</b> · Nuit spécifique : <b>+20 pts</b><br>
+          PAPS : <b>+15 pts</b> · Site pérenne : <b>+5 pts</b> · Maraude / Réunion : <b>+5 pts</b><br>
+          Formation facturée : <b>+10 pts</b> · Désinf. / Manœuvre : <b>+2 pts</b> · Non retenu : <b>+1 pt</b>
+        </div>
         <div class="card">
           <label>Bénévole</label><select id="adj-user">${opts}</select>
           <label>Points (+ ou -)</label><input id="adj-pts" type="number" placeholder="ex. 10 ou -5" />
@@ -802,12 +813,20 @@
       navigator.serviceWorker.register("sw.js").catch(() => {});
     }
 
-    // Démarrage propre avec spinner et restauration du dernier onglet
+    // Démarrage propre avec spinner flouté et restauration du dernier onglet
     if (session) {
-      showView("view-loading");
+      setLoading(true);
       apiCall({ action: "login", login: session.login, pin: session.pin }, false).then(d => {
-        if (d.ok) { currentUser = d.user; loadApp(true); }
-        else logout();
+        if (d.ok) {
+          currentUser = d.user;
+          loadApp(false).finally(() => setLoading(false));
+        } else {
+          setLoading(false);
+          logout();
+        }
+      }).catch(() => {
+        setLoading(false);
+        logout();
       });
     } else {
       showView("view-login");
