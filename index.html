@@ -88,11 +88,17 @@
     .hero-label { font-size: 13px; opacity: .85; font-weight: 500; }
     .hero-value { font-size: 40px; font-weight: 800; margin-top: 4px; letter-spacing: -1px; }
 
-    /* 3 Tuiles */
+    /* 3 Tuiles & Badges */
     .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 6px; }
     .tile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 8px; text-align: center; }
     .tile .num { font-size: 22px; font-weight: 800; color: var(--blue); }
     .tile .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 500; }
+    .badges-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; }
+    .badge-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #fff7ed; color: #c2410c; border: 1px solid #fdba74;
+      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+    }
     .link-btn { display: inline-block; color: var(--blue-bright); font-size: 13px; font-weight: 600; text-decoration: none; margin: 8px 0 14px; cursor: pointer; background: none; border: none; padding: 0; }
 
     /* Cards & Lists */
@@ -103,7 +109,7 @@
       border-radius: 14px; padding: 11px 13px; margin-bottom: 12px; font-size: 12px; line-height: 1.55;
     }
     .info-box strong.title { display: block; margin-bottom: 6px; font-size: 13px; }
-    .bareme-grid { display: grid; grid-template-columns: 58px 1fr; gap: 4px 8px; align-items: baseline; }
+    .bareme-grid { display: grid; grid-template-columns: 62px 1fr; gap: 4px 8px; align-items: baseline; }
     .bareme-pts { font-weight: 800; color: var(--blue); }
     .section-title { font-size: 16px; font-weight: 700; margin: 18px 0 10px; color: var(--navy); }
     .tabs-inline { display: flex; gap: 6px; margin-bottom: 12px; background: #e2e8f0; padding: 4px; border-radius: 12px; }
@@ -124,6 +130,12 @@
     .badge.ok { background: #d1fae5; color: #065f46; }
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.err { background: #fee2e2; color: #991b1b; }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; text-align: center; }
+    .stat-box .val { font-size: 26px; font-weight: 800; color: var(--blue); }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
     /* Rows */
     .row-between { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; gap: 10px; }
@@ -208,6 +220,7 @@
         <div class="tile"><div class="num" id="tile-social">0</div><div class="lbl">Actions sociales</div></div>
         <div class="tile"><div class="num" id="tile-antenne">0</div><div class="lbl">Vie d'antenne</div></div>
       </div>
+      <div id="badges-list" class="badges-row"></div>
       <button class="link-btn" onclick="openActivitiesModal()">Toutes mes activités →</button>
 
       <div class="section-title" style="margin-top:6px;">Dernières activités</div>
@@ -235,7 +248,7 @@
       <div id="formation-list"></div>
     </div>
 
-    <!-- TAB 4: PROFIL -->
+    <!-- TAB 4: PROFIL (profil.js) -->
     <div id="tab-profil" class="hidden">
       <div class="section-title" style="margin-top:0;">Mon profil</div>
       <div class="card" style="padding:4px 16px;">
@@ -262,6 +275,7 @@
         <button onclick="switchAdminTab('benevoles', this)">Bénévoles</button>
         <button onclick="switchAdminTab('ajustements', this)">Ajustements</button>
         <button onclick="switchAdminTab('boutique', this)">Boutique</button>
+        <button onclick="switchAdminTab('stats', this)">Stats</button>
         <button onclick="switchAdminTab('parametres', this)">Paramètres</button>
       </div>
 
@@ -269,6 +283,7 @@
       <div id="admin-benevoles" class="hidden"></div>
       <div id="admin-ajustements" class="hidden"></div>
       <div id="admin-boutique" class="hidden"></div>
+      <div id="admin-stats" class="hidden"></div>
       <div id="admin-parametres" class="hidden"></div>
     </div>
   </div>
@@ -292,10 +307,7 @@
     <button id="nav-profil" onclick="switchMainTab('profil')"><span>👤</span><span>Profil</span></button>
   </div>
 
-<script src="profil.js"></script>
-<script src="ressources.js"></script>
-<script src="formation.js"></script>
-  
+  <script src="profil.js"></script>
   <script src="ressources.js"></script>
   <script src="formation.js"></script>
   <script>
@@ -405,6 +417,11 @@
       document.getElementById("tile-postes").textContent = a.postesJour + a.postesNuit + a.sitesPerennes + a.paps;
       document.getElementById("tile-social").textContent = a.maraudes;
       document.getElementById("tile-antenne").textContent = a.reunions + a.desinfections + a.manoeuvres + a.formations;
+
+      const badges = volunteerData.badges || [];
+      document.getElementById("badges-list").innerHTML = badges.map(b =>
+        `<span class="badge-chip" title="${b.desc || ""}">${b.icon} ${b.nom}</span>`
+      ).join("");
 
       document.getElementById("prof-login").textContent = currentUser.login;
       document.getElementById("prof-email").textContent = currentUser.email || "-";
@@ -560,15 +577,15 @@
         </div>`).join("") || `<div class="card">Aucune formation listée.</div>`;
 
       const profList = window.PROFIL_DATA || [];
-document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
-  <div class="card">
-    <div class="row-between" style="border:none; padding:0;">
-      <strong>${p.titre || ""}</strong>
-      ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
-    </div>
-    ${p.description ? `<div class="item-desc" style="margin-top:4px;">${p.description}</div>` : ""}
-    ${p.lien ? `<a href="${p.lien}" target="_blank" class="link-btn" style="margin:4px 0 0;">Ouvrir →</a>` : ""}
-  </div>`).join("");
+      document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
+        <div class="card">
+          <div class="row-between" style="border:none; padding:0;">
+            <strong>${p.titre || ""}</strong>
+            ${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+          </div>
+          ${p.description ? `<div class="item-desc" style="margin-top:4px;">${p.description}</div>` : ""}
+          ${p.lien ? `<a href="${p.lien}" target="_blank" class="link-btn" style="margin:4px 0 0;">Ouvrir →</a>` : ""}
+        </div>`).join("");
     }
 
     function switchMainTab(tab) {
@@ -591,11 +608,12 @@ document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
       renderAdminBenevoles();
       renderAdminAjustements();
       renderAdminBoutique();
+      renderAdminStats();
       renderAdminParametres();
     }
 
     function switchAdminTab(tab, btn) {
-      ["commandes", "benevoles", "ajustements", "boutique", "parametres"].forEach(t => {
+      ["commandes", "benevoles", "ajustements", "boutique", "stats", "parametres"].forEach(t => {
         document.getElementById("admin-" + t).classList.toggle("hidden", t !== tab);
       });
       btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
@@ -620,9 +638,12 @@ document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
         <div class="row-between">
           <div>
             <strong>${c.nom}</strong> · ${c.objet}${c.taille ? " (T." + c.taille + ")" : ""}
-            <div style="font-size:11px; color:var(--muted);">Traité par ${c.traitePar || "-"} · ${c.dateTraitement || "-"}</div>
+            <div style="font-size:11px; color:var(--muted);">Traité par ${c.traitePar || "-"} · ${formatDateFR(c.dateTraitement) || "-"}</div>
           </div>
-          <span class="badge">${c.statut}</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span class="badge">${c.statut}</span>
+            <button class="btn-outline btn-sm" onclick="reopenOrder('${c.id}')">Réouvrir</button>
+          </div>
         </div>`).join("") || `<div style="font-size:13px; color:var(--muted); padding:10px 0;">Aucun historique.</div>`;
 
       document.getElementById("admin-commandes").innerHTML =
@@ -636,12 +657,18 @@ document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
       await loadAdmin();
     }
 
+    async function reopenOrder(orderId) {
+      if (!confirm("Remettre cette commande en attente (statut Demandé) ?")) return;
+      await updateOrder(orderId, "Demandé");
+    }
+
     function renderAdminBenevoles() {
       document.getElementById("admin-benevoles").innerHTML = adminData.utilisateurs.map(u => `
         <div class="card">
           <div class="row-between" style="border:none; padding:0;">
             <div style="min-width:0;">
               <strong>${u.prenom} ${u.nom}</strong>
+              ${u.solde != null ? `<span class="pill-pts" style="padding:2px 8px; font-size:11px; margin-left:4px;">${u.solde} pts</span>` : ""}
               <div style="font-size:12px; color:var(--muted); word-break:break-all;">${u.login} · ${u.email || "sans e-mail"}</div>
             </div>
             <select style="width:auto; padding:6px 8px; font-size:12px; flex-shrink:0;" onchange="changeRole('${u.id}', this.value)">
@@ -678,13 +705,13 @@ document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
     function renderAdminAjustements() {
       const opts = adminData.utilisateurs.map(u => `<option value="${u.id}|${u.prenom} ${u.nom}">${u.prenom} ${u.nom}</option>`).join("");
       const hist = adminData.ajustements.map(a => `
-  <div class="row-between">
-    <div>
-      <strong>${a.nom}</strong> (${a.points > 0 ? "+" : ""}${a.points} pts)
-      <div style="font-size:11px; color:var(--muted);">${a.motif} · par ${a.ajoutePar || "-"} le ${formatDateFR(a.date)}</div>
-    </div>
-    <button class="btn-danger btn-sm" onclick="deleteAdjustment('${a.id}')">Supprimer</button>
-  </div>`).join("") || `<div style="font-size:13px; color:var(--muted); padding:10px 0;">Aucun ajustement.</div>`;
+        <div class="row-between">
+          <div>
+            <strong>${a.nom}</strong> (${a.points > 0 ? "+" : ""}${a.points} pts)
+            <div style="font-size:11px; color:var(--muted);">${a.motif} · par ${a.ajoutePar || "-"} le ${formatDateFR(a.date)}</div>
+          </div>
+          <button class="btn-danger btn-sm" onclick="deleteAdjustment('${a.id}')">Supprimer</button>
+        </div>`).join("") || `<div style="font-size:13px; color:var(--muted); padding:10px 0;">Aucun ajustement.</div>`;
 
       document.getElementById("admin-ajustements").innerHTML = `
         <div class="info-box">
@@ -692,11 +719,10 @@ document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
           <div class="bareme-grid">
             <span class="bareme-pts">+20 pts</span><span>T7 / KM25 / Phtm / Clrr</span>
             <span class="bareme-pts">+15 pts</span><span>Poste nuit standard, PAPS</span>
-            <span class="bareme-pts">+10 pts</span><span>Poste antenne, Formation facturée</span>
+            <span class="bareme-pts">+10 pts</span><span>Poste antenne, Formation facturée, Majoration (dernière minute)</span>
             <span class="bareme-pts">+5 pts</span><span>Site pérenne, Maraude, Réunion</span>
             <span class="bareme-pts">+2 pts</span><span>Désinfection, Manœuvre</span>
             <span class="bareme-pts">+1 pt</span><span>Non retenu</span>
-            <span class="bareme-pts">+10 pts</span><span>Majoration (disponibilité de dernière minute)</span>
           </div>
         </div>
         <div class="card">
@@ -719,11 +745,12 @@ document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
     }
 
     async function deleteAdjustment(id) {
-  if (!confirm("Supprimer définitivement cet ajustement ? Le solde du bénévole sera recalculé.")) return;
-  const res = await apiCall({ action: "deleteAdjustment", login: session.login, pin: session.pin, id });
-  if (!res.ok) alert(res.error);
-  else await loadAdmin();
-}
+      if (!confirm("Supprimer définitivement cet ajustement ? Le solde du bénévole sera recalculé.")) return;
+      const res = await apiCall({ action: "deleteAdjustment", login: session.login, pin: session.pin, id });
+      if (!res.ok) alert(res.error);
+      else await loadAdmin();
+    }
+
     function renderAdminBoutique() {
       const items = adminData.catalogue.map(i => `
         <div class="card">
@@ -812,6 +839,20 @@ document.getElementById("profil-extra-list").innerHTML = profList.map(p => `
       if (!item) return;
       await apiCall({ action: "saveCatalogueItem", login: session.login, pin: session.pin, ...item, actif });
       await loadAdmin();
+    }
+
+    function renderAdminStats() {
+      const s = adminData.stats || {};
+      document.getElementById("admin-stats").innerHTML = `
+        <div class="stats-grid">
+          <div class="stat-box"><div class="val">${s.totalBenevoles || 0}</div><div class="lbl">Bénévoles</div></div>
+          <div class="stat-box"><div class="val">${s.totalCommandes || 0}</div><div class="lbl">Commandes totales</div></div>
+          <div class="stat-box"><div class="val">${s.commandesTraitees || 0}</div><div class="lbl">Validées / Remises</div></div>
+          <div class="stat-box"><div class="val">${s.pointsDepenses || 0}</div><div class="lbl">Points dépensés</div></div>
+        </div>
+        <div class="card">
+          <div class="item-desc">Commandes en attente : <strong>${s.commandesEnAttente || 0}</strong></div>
+        </div>`;
     }
 
     function renderAdminParametres() {
