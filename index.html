@@ -116,17 +116,17 @@
     .tabs-inline button { flex: 1; padding: 8px; font-size: 13px; border-radius: 9px; background: transparent; color: var(--muted); }
     .tabs-inline button.active { background: #fff; color: var(--blue); }
 
-    /* Boutique compacte */
-    .item-card { display: flex; gap: 12px; align-items: flex-start; }
-    .item-img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; background: #f1f5f9; flex-shrink: 0; }
+/* Boutique compacte */
+    .item-card { display: flex; gap: 10px; align-items: center; padding: 8px 10px; margin-bottom: 8px; }
+    .item-img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; background: #f1f5f9; flex-shrink: 0; }
     .item-info { flex: 1; min-width: 0; }
-    .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .item-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--orange); }
-    .item-name { font-size: 15px; font-weight: 700; margin: 2px 0; }
-    .item-desc { font-size: 12px; color: var(--muted); margin-bottom: 4px; line-height: 1.35; }
-    .item-footer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
-    .item-footer .btn-order { margin-left: auto; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #f1f5f9; color: var(--navy); flex-shrink: 0; }
+    .item-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .item-cat { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--orange); line-height: 1; }
+    .item-name { font-size: 13px; font-weight: 700; margin: 1px 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-desc { font-size: 11px; color: var(--muted); margin: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-footer { display: flex; gap: 6px; align-items: center; margin-top: 3px; }
+    .item-footer .btn-order { margin-left: auto; padding: 4px 10px; font-size: 12px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #f1f5f9; color: var(--navy); flex-shrink: 0; }
     .badge.ok { background: #d1fae5; color: #065f46; }
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.err { background: #fee2e2; color: #991b1b; }
