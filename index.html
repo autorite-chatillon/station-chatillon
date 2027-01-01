@@ -7,7 +7,7 @@
 
   <!-- Configuration Web App / Écran d'accueil (iOS & Android) -->
   <link rel="manifest" href="manifest.json" />
-<link rel="icon" type="image/png" href="icon-512.png" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
   <link rel="apple-touch-icon" href="icon-512.png" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -32,6 +32,7 @@
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; -webkit-font-smoothing: antialiased; }
     .container { max-width: 500px; margin: 0 auto; padding: 18px 16px; }
     .hidden { display: none !important; }
+    .splash { text-align: center; padding-top: 120px; color: var(--muted); font-size: 14px; }
 
     /* Auth */
     .auth-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px 22px; margin-top: 56px; }
@@ -124,8 +125,13 @@
 </head>
 <body>
 
+  <!-- ===================== ÉCRAN DE CHARGEMENT ===================== -->
+  <div id="view-loading" class="container hidden">
+    <div class="splash">Chargement de Station Châtillon…</div>
+  </div>
+
   <!-- ===================== ÉCRAN CONNEXION ===================== -->
-  <div id="view-login" class="container">
+  <div id="view-login" class="container hidden">
     <div class="auth-card">
       <h1>Station Châtillon</h1>
       <p>Connecte-toi avec ton identifiant (ex. <b>p.nom</b>) et ton code PIN.</p>
@@ -184,9 +190,9 @@
       <div id="shop-commandes" class="hidden"></div>
     </div>
 
-    <!-- TAB 2: DOCS (ressources.js) -->
+    <!-- TAB 2: RESSOURCES (ressources.js) -->
     <div id="tab-docs" class="hidden">
-      <div class="section-title" style="margin-top:4px;">Docs</div>
+      <div class="section-title" style="margin-top:4px;">Ressources</div>
       <div id="ressources-list"></div>
     </div>
 
@@ -241,7 +247,7 @@
   <!-- ===================== NAVIGATION DU BAS ===================== -->
   <div id="bottom-nav" class="bottom-nav hidden">
     <button id="nav-accueil" class="active" onclick="switchMainTab('accueil')"><span>🏠</span><span>Accueil</span></button>
-    <button id="nav-docs" onclick="switchMainTab('docs')"><span>📁</span><span>Docs</span></button>
+    <button id="nav-docs" onclick="switchMainTab('docs')"><span>📁</span><span>Ressources</span></button>
     <button id="nav-formation" onclick="switchMainTab('formation')"><span>🎓</span><span>Formation</span></button>
     <button id="nav-profil" onclick="switchMainTab('profil')"><span>👤</span><span>Profil</span></button>
   </div>
@@ -266,9 +272,16 @@
     }
 
     function showView(id) {
-      ["view-login", "view-email", "view-app"].forEach(v => document.getElementById(v).classList.add("hidden"));
+      ["view-loading", "view-login", "view-email", "view-app"].forEach(v => document.getElementById(v).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       document.getElementById("bottom-nav").classList.toggle("hidden", id !== "view-app");
+    }
+
+    function formatDateFR(dateStr) {
+      if (!dateStr) return "";
+      const parts = String(dateStr).slice(0, 10).split("-");
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
     }
 
     async function doLogin() {
@@ -341,10 +354,9 @@
       el.innerHTML = list.map(ev => `
         <div class="row-between">
           <div>
-            <div style="font-weight:600; font-size:13px;">${ev.titre || ev.type}</div>
-            <div style="font-size:11px; color:var(--muted);">${ev.date}</div>
+            <div style="font-weight:600; font-size:13px;">${ev.titre || "Activité"}</div>
+            <div style="font-size:11px; color:var(--muted);">${formatDateFR(ev.date)}</div>
           </div>
-          <span class="badge">${ev.type}</span>
         </div>`).join("");
     }
 
@@ -434,7 +446,7 @@
           <div class="row-between" style="border:none; padding:0;">
             <div>
               <strong>${c.objet}${c.taille ? " — Taille " + c.taille : ""}</strong>
-              <div style="font-size:12px; color:var(--muted);">${c.date} · ${c.cout} pts</div>
+              <div style="font-size:12px; color:var(--muted);">${formatDateFR(c.date)} · ${c.cout} pts</div>
             </div>
             <span class="badge ${cls}">${c.statut}</span>
           </div>
@@ -508,7 +520,7 @@
       const pendingHtml = pending.map(c => `
         <div class="card">
           <strong>${c.nom}</strong> — ${c.objet}${c.taille ? " (T. " + c.taille + ")" : ""} (${c.cout} pts)
-          <div style="font-size:12px; color:var(--muted); margin:4px 0 8px;">${c.date}</div>
+          <div style="font-size:12px; color:var(--muted); margin:4px 0 8px;">${formatDateFR(c.date)}</div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-ok btn-sm" onclick="updateOrder('${c.id}','Validé')">Valider</button>
             <button class="btn-primary btn-sm" style="width:auto; margin:0;" onclick="updateOrder('${c.id}','Remis')">Remettre</button>
@@ -570,7 +582,7 @@
         <div class="row-between">
           <div>
             <strong>${a.nom}</strong> (${a.points > 0 ? "+" : ""}${a.points} pts)
-            <div style="font-size:11px; color:var(--muted);">${a.motif} · par ${a.ajoutePar || "-"} le ${a.date}</div>
+            <div style="font-size:11px; color:var(--muted);">${a.motif} · par ${a.ajoutePar || "-"} le ${formatDateFR(a.date)}</div>
           </div>
         </div>`).join("") || `<div style="font-size:13px; color:var(--muted); padding:10px 0;">Aucun ajustement.</div>`;
 
@@ -670,11 +682,20 @@
       else alert("Paramètres enregistrés !");
     }
 
+    // Service Worker pour le mode application (PWA)
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    // Démarrage propre sans flash de connexion
     if (session) {
+      showView("view-loading");
       apiCall({ action: "login", login: session.login, pin: session.pin }).then(d => {
         if (d.ok) { currentUser = d.user; loadApp(); }
         else logout();
       });
+    } else {
+      showView("view-login");
     }
   </script>
 </body>
