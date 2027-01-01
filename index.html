@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Station Châtillon — Portail Bénévoles</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #0f172a;
+      --navy-2: #1e293b;
+      --accent: #ea580c;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #059669;
+      --danger: #dc2626;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    .hidden { display: none !important; }
+
+    /* Auth */
+    .auth-card { background: var(--card); border-radius: 20px; padding: 28px 20px; margin-top: 60px; box-shadow: 0 10px 30px rgba(15,23,42,.08); }
+    .auth-card h1 { margin: 0 0 6px; font-size: 24px; }
+    .auth-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; color: var(--navy-2); }
+    input, select, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 15px; background: #fff; color: var(--text);
+    }
+    button {
+      border: 0; border-radius: 12px; padding: 12px 16px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: opacity .15s;
+    }
+    button:active { opacity: .85; }
+    .btn-primary { width: 100%; background: var(--navy); color: #fff; margin-top: 16px; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 13px; border-radius: 9px; }
+    .error-msg { color: var(--danger); font-size: 13px; margin-top: 10px; }
+
+    /* Header & Solde */
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .topbar h2 { margin: 0; font-size: 22px; }
+    .pill-pts { background: var(--navy); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .hero-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff; border-radius: 20px; padding: 22px; margin-bottom: 14px;
+    }
+    .hero-label { font-size: 13px; opacity: .8; }
+    .hero-value { font-size: 42px; font-weight: 800; margin-top: 4px; letter-spacing: -1px; }
+
+    /* 3 Tuiles */
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 8px; }
+    .tile { background: var(--card); border-radius: 14px; padding: 14px 10px; text-align: center; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+    .tile .num { font-size: 24px; font-weight: 800; }
+    .tile .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .link-btn { display: inline-block; color: var(--navy); font-size: 14px; font-weight: 600; text-decoration: none; margin: 6px 0 18px; cursor: pointer; background: none; border: none; padding: 0; }
+
+    /* Cards & Lists */
+    .card { background: var(--card); border-radius: var(--radius); padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,.04); }
+    .section-title { font-size: 16px; font-weight: 700; margin: 16px 0 10px; }
+    .tabs-inline { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tabs-inline button { flex: 1; padding: 9px; font-size: 13px; border-radius: 10px; background: #e2e8f0; color: var(--navy); }
+    .tabs-inline button.active { background: var(--navy); color: #fff; }
+
+    /* Boutique */
+    .item-card { display: flex; gap: 12px; align-items: flex-start; }
+    .item-img { width: 68px; height: 68px; border-radius: 12px; object-fit: cover; background: #e2e8f0; flex-shrink: 0; }
+    .item-info { flex: 1; }
+    .item-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent); }
+    .item-name { font-size: 15px; font-weight: 700; margin: 2px 0; }
+    .item-desc { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .item-footer { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #e2e8f0; color: var(--navy); }
+    .badge.ok { background: #d1fae5; color: #065f46; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.err { background: #fee2e2; color: #991b1b; }
+
+    /* Rows */
+    .row-between { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .row-between:last-child { border-bottom: none; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 4px 14px; z-index: 50;
+    }
+    .bottom-nav button {
+      background: transparent; color: var(--muted); font-size: 11px; font-weight: 600;
+      padding: 6px 10px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .bottom-nav button.active { background: #e2e8f0; color: var(--navy); }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal { background: #fff; border-radius: 20px; width: 100%; max-width: 460px; max-height: 85vh; overflow-y: auto; padding: 20px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h3 { margin: 0; }
+
+    /* Admin Subnav */
+    .admin-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+    .admin-tabs button { white-space: nowrap; font-size: 12px; padding: 8px 12px; background: #e2e8f0; color: var(--navy); border-radius: 999px; }
+    .admin-tabs button.active { background: var(--navy); color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== ÉCRAN CONNEXION ===================== -->
+  <div id="view-login" class="container">
+    <div class="auth-card">
+      <h1>Station Châtillon</h1>
+      <p>Connecte-toi avec ton identifiant (ex. <b>p.nom</b>) et ton code PIN.</p>
+      <label for="login-id">Identifiant</label>
+      <input id="login-id" type="text" placeholder="ex. j.dupont" autocomplete="username" />
+      <label for="login-pin">Code PIN</label>
+      <input id="login-pin" type="password" inputmode="numeric" placeholder="6 chiffres" autocomplete="current-password" />
+      <button class="btn-primary" onclick="doLogin()">Se connecter</button>
+      <div id="login-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ===================== ÉCRAN EMAIL 1RE CONNEXION ===================== -->
+  <div id="view-email" class="container hidden">
+    <div class="auth-card">
+      <h1>Bienvenue 👋</h1>
+      <p>Pour recevoir les notifications de tes commandes, renseigne ton adresse e-mail une seule fois.</p>
+      <label for="first-email">Adresse e-mail</label>
+      <input id="first-email" type="email" placeholder="prenom.nom@email.com" />
+      <button class="btn-primary" onclick="saveFirstEmail()">Enregistrer et accéder au portail</button>
+      <div id="email-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ===================== APPLICATION PRINCIPALE ===================== -->
+  <div id="view-app" class="container hidden">
+    <div class="topbar">
+      <h2 id="hello-title">Bonjour</h2>
+      <div class="pill-pts" id="top-pts">0 pts</div>
+    </div>
+
+    <!-- TAB 1: ACCUEIL (+ BOUTIQUE INTÉGRÉE) -->
+    <div id="tab-accueil">
+      <div class="hero-card">
+        <div class="hero-label">Solde disponible</div>
+        <div class="hero-value" id="solde-value">0 pts</div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><div class="num" id="tile-postes">0</div><div class="lbl">Postes</div></div>
+        <div class="tile"><div class="num" id="tile-social">0</div><div class="lbl">Actions sociales</div></div>
+        <div class="tile"><div class="num" id="tile-antenne">0</div><div class="lbl">Vie d'antenne</div></div>
+      </div>
+      <button class="link-btn" onclick="openActivitiesModal()">Toutes mes activités →</button>
+
+      <div class="section-title">Boutique &amp; Commandes</div>
+      <div class="tabs-inline">
+        <button id="btn-shop-cat" class="active" onclick="switchShopTab('catalogue')">Catalogue</button>
+        <button id="btn-shop-cmd" onclick="switchShopTab('commandes')">Mes commandes</button>
+      </div>
+
+      <div id="shop-catalogue"></div>
+      <div id="shop-commandes" class="hidden"></div>
+    </div>
+
+    <!-- TAB 2: RESSOURCES (ressources.js) -->
+    <div id="tab-ressources" class="hidden">
+      <div class="section-title">Docs &amp; Ressources</div>
+      <div id="ressources-list"></div>
+    </div>
+
+    <!-- TAB 3: FORMATION (formation.js) -->
+    <div id="tab-formation" class="hidden">
+      <div class="section-title">Formation</div>
+      <div id="formation-list"></div>
+    </div>
+
+    <!-- TAB 4: PROFIL -->
+    <div id="tab-profil" class="hidden">
+      <div class="section-title">Mon profil</div>
+      <div class="card">
+        <div class="row-between"><span>Identifiant</span><strong id="prof-login">-</strong></div>
+        <div class="row-between"><span>E-mail</span><strong id="prof-email">-</strong></div>
+        <div class="row-between"><span>Rôle</span><strong id="prof-role">-</strong></div>
+      </div>
+      <button id="btn-open-admin" class="btn-primary hidden" onclick="switchMainTab('admin')">Ouvrir l'espace Admin</button>
+      <button class="btn-outline" style="width:100%; margin-top:10px;" onclick="logout()">Se déconnecter</button>
+    </div>
+
+    <!-- TAB ADMIN -->
+    <div id="tab-admin" class="hidden">
+      <div class="section-title">Espace Admin</div>
+      <div class="admin-tabs">
+        <button class="active" onclick="switchAdminTab('commandes', this)">Commandes</button>
+        <button onclick="switchAdminTab('benevoles', this)">Bénévoles</button>
+        <button onclick="switchAdminTab('ajustements', this)">Ajustements</button>
+        <button onclick="switchAdminTab('boutique', this)">Boutique</button>
+        <button onclick="switchAdminTab('parametres', this)">Paramètres</button>
+      </div>
+
+      <div id="admin-commandes"></div>
+      <div id="admin-benevoles" class="hidden"></div>
+      <div id="admin-ajustements" class="hidden"></div>
+      <div id="admin-boutique" class="hidden"></div>
+      <div id="admin-parametres" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MODALE TOUTES MES ACTIVITÉS ===================== -->
+  <div id="modal-activities" class="modal-backdrop hidden" onclick="if(event.target===this) closeActivitiesModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Toutes mes activités</h3>
+        <button class="btn-outline btn-sm" onclick="closeActivitiesModal()">Fermer</button>
+      </div>
+      <div id="activities-detail-list"></div>
+    </div>
+  </div>
+
+  <!-- ===================== NAVIGATION DU BAS ===================== -->
+  <div id="bottom-nav" class="bottom-nav hidden">
+    <button id="nav-accueil" class="active" onclick="switchMainTab('accueil')"><span>🏠</span><span>Accueil</span></button>
+    <button id="nav-ressources" onclick="switchMainTab('ressources')"><span>📁</span><span>Docs</span></button>
+    <button id="nav-formation" onclick="switchMainTab('formation')"><span>🎓</span><span>Formation</span></button>
+    <button id="nav-profil" onclick="switchMainTab('profil')"><span>👤</span><span>Profil</span></button>
+  </div>
+
+  <script src="ressources.js"></script>
+  <script src="formation.js"></script>
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzKo4BDbDyUFTkpEriYD7LZ5jhqCAVUGXPLyP2AJNT8wvR5oUPqT6mnaGwo5mgu-oMA6A/exec";
+
+    let session = JSON.parse(localStorage.getItem("sc_session") || "null");
+    let currentUser = null;
+    let volunteerData = null;
+    let adminData = null;
+
+    async function apiCall(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    function showView(id) {
+      ["view-login", "view-email", "view-app"].forEach(v => document.getElementById(v).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+      document.getElementById("bottom-nav").classList.toggle("hidden", id !== "view-app");
+    }
+
+    async function doLogin() {
+      const login = document.getElementById("login-id").value.trim();
+      const pin = document.getElementById("login-pin").value.trim();
+      const errEl = document.getElementById("login-error");
+      errEl.textContent = "";
+      if (!login || !pin) { errEl.textContent = "Renseigne ton identifiant et ton code PIN."; return; }
+      const data = await apiCall({ action: "login", login, pin });
+      if (!data.ok) { errEl.textContent = data.error || "Erreur de connexion."; return; }
+      session = { login, pin };
+      localStorage.setItem("sc_session", JSON.stringify(session));
+      currentUser = data.user;
+      if (currentUser.needsEmail) showView("view-email");
+      else await loadApp();
+    }
+
+    async function saveFirstEmail() {
+      const email = document.getElementById("first-email").value.trim();
+      const errEl = document.getElementById("email-error");
+      errEl.textContent = "";
+      const data = await apiCall({ action: "saveEmail", login: session.login, pin: session.pin, email });
+      if (!data.ok) { errEl.textContent = data.error; return; }
+      currentUser.email = data.email;
+      await loadApp();
+    }
+
+    function logout() {
+      localStorage.removeItem("sc_session");
+      session = null; currentUser = null;
+      showView("view-login");
+    }
+
+    async function loadApp() {
+      const data = await apiCall({ action: "getVolunteerData", login: session.login, pin: session.pin });
+      if (!data.ok) { logout(); return; }
+      volunteerData = data;
+      renderApp();
+      showView("view-app");
+    }
+
+    function renderApp() {
+      const a = volunteerData.activite;
+      document.getElementById("hello-title").textContent = "Bonjour " + (currentUser.prenom || currentUser.login);
+      document.getElementById("top-pts").textContent = a.solde + " pts";
+      document.getElementById("solde-value").textContent = a.solde + " pts";
+
+      document.getElementById("tile-postes").textContent = a.postesJour + a.postesNuit + a.sitesPerennes + a.paps;
+      document.getElementById("tile-social").textContent = a.maraudes;
+      document.getElementById("tile-antenne").textContent = a.reunions + a.desinfections + a.manoeuvres + a.formations;
+
+      document.getElementById("prof-login").textContent = currentUser.login;
+      document.getElementById("prof-email").textContent = currentUser.email || "-";
+      document.getElementById("prof-role").textContent = currentUser.role;
+      document.getElementById("btn-open-admin").classList.toggle("hidden", !["Admin", "SuperAdmin"].includes(currentUser.role));
+
+      renderShopCatalogue();
+      renderShopCommandes();
+      renderStaticFiles();
+    }
+
+    function openActivitiesModal() {
+      const a = volunteerData.activite;
+      const rows = [
+        ["Postes d'antenne", a.postesJour],
+        ["Postes de nuit", a.postesNuit],
+        ["PAPS", a.paps],
+        ["Sites pérennes", a.sitesPerennes],
+        ["Maraudes", a.maraudes],
+        ["Réunions", a.reunions],
+        ["Formations", a.formations],
+        ["Désinfections", a.desinfections],
+        ["Manœuvres", a.manoeuvres],
+        ["Gardes", a.gardes]
+      ];
+      document.getElementById("activities-detail-list").innerHTML = rows.map(
+        ([label, n]) => `<div class="row-between"><span>${label}</span><strong>${n}</strong></div>`
+      ).join("");
+      document.getElementById("modal-activities").classList.remove("hidden");
+    }
+    function closeActivitiesModal() { document.getElementById("modal-activities").classList.add("hidden"); }
+
+    function switchShopTab(tab) {
+      document.getElementById("btn-shop-cat").classList.toggle("active", tab === "catalogue");
+      document.getElementById("btn-shop-cmd").classList.toggle("active", tab === "commandes");
+      document.getElementById("shop-catalogue").classList.toggle("hidden", tab !== "catalogue");
+      document.getElementById("shop-commandes").classList.toggle("hidden", tab !== "commandes");
+    }
+
+    function renderShopCatalogue() {
+      const list = volunteerData.catalogue;
+      const solde = volunteerData.activite.solde;
+      if (!list.length) {
+        document.getElementById("shop-catalogue").innerHTML = `<div class="card">Aucun article disponible pour le moment.</div>`;
+        return;
+      }
+      document.getElementById("shop-catalogue").innerHTML = list.map(item => {
+        const sizeSelect = item.tailles && item.tailles.length
+          ? `<select id="size-${item.id}" style="width:auto; padding:6px 8px; font-size:13px;">
+              <option value="">Taille...</option>
+              ${item.tailles.map(t => `<option value="${t}">${t}</option>`).join("")}
+            </select>` : "";
+        const disabled = solde < item.cout ? "disabled" : "";
+        const img = item.imageUrl ? `<img class="item-img" src="${item.imageUrl}" alt="">` : `<div class="item-img"></div>`;
+        return `<div class="card item-card">
+          ${img}
+          <div class="item-info">
+            <div class="item-cat">${item.categorie}</div>
+            <div class="item-name">${item.nom}</div>
+            <div class="item-desc">${item.description}</div>
+            <div class="item-footer">
+              <span class="badge">${item.cout} pts</span>
+              ${sizeSelect}
+              <button class="btn-accent btn-sm" ${disabled} onclick="orderItem('${item.id}', ${item.tailles.length > 0})">Commander</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    async function orderItem(itemId, needsSize) {
+      let taille = "";
+      if (needsSize) {
+        taille = document.getElementById("size-" + itemId).value;
+        if (!taille) { alert("Merci de choisir une taille."); return; }
+      }
+      const res = await apiCall({ action: "createOrder", login: session.login, pin: session.pin, itemId, taille });
+      if (!res.ok) { alert(res.error); return; }
+      alert("Commande enregistrée !");
+      await loadApp();
+      switchShopTab("commandes");
+    }
+
+    function renderShopCommandes() {
+      const list = volunteerData.commandes;
+      if (!list.length) {
+        document.getElementById("shop-commandes").innerHTML = `<div class="card">Aucune commande pour le moment.</div>`;
+        return;
+      }
+      document.getElementById("shop-commandes").innerHTML = list.map(c => {
+        const cls = c.statut === "Validé" || c.statut === "Remis" ? "ok" : c.statut === "Demandé" ? "warn" : "err";
+        const cancelBtn = c.statut === "Demandé"
+          ? `<button class="btn-outline btn-sm" onclick="cancelOrder('${c.id}')">Annuler</button>` : "";
+        return `<div class="card">
+          <div class="row-between" style="border:none; padding:0;">
+            <div>
+              <strong>${c.objet}${c.taille ? " — Taille " + c.taille : ""}</strong>
+              <div style="font-size:12px; color:var(--muted);">${c.date} · ${c.cout} pts</div>
+            </div>
+            <span class="badge ${cls}">${c.statut}</span>
+          </div>
+          ${cancelBtn ? `<div style="margin-top:8px;">${cancelBtn}</div>` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    async function cancelOrder(orderId) {
+      if (!confirm("Annuler cette commande ?")) return;
+      const res = await apiCall({ action: "cancelOrder", login: session.login, pin: session.pin, orderId });
+      if (!res.ok) { alert(res.error); return; }
+      await loadApp();
+    }
+
+    function renderStaticFiles() {
+      const resList = (window.RESSOURCES_DATA || []).sort((a, b) => (a.ordre || 99) - (b.ordre || 99));
+      document.getElementById("ressources-list").innerHTML = resList.map(r => `
+        <div class="card">
+          <div class="item-cat">${r.categorie}</div>
+          <div class="item-name">${r.titre}</div>
+          <div class="item-desc">${r.description || ""}</div>
+          ${r.url ? `<a href="${r.url}" target="_blank" class="link-btn" style="margin:4px 0 0;">Ouvrir →</a>` : ""}
+        </div>`).join("") || `<div class="card">Aucune ressource.</div>`;
+
+      const formList = window.FORMATION_DATA || [];
+      document.getElementById("formation-list").innerHTML = formList.map(f => `
+        <div class="card">
+          <div class="row-between" style="border:none; padding:0;">
+            <strong>${f.titre}</strong>
+            <span class="badge">${f.statut || ""}</span>
+          </div>
+          <div class="item-desc" style="margin-top:4px;">${f.description || ""}</div>
+          ${f.lien ? `<a href="${f.lien}" target="_blank" class="link-btn" style="margin:4px 0 0;">En savoir plus →</a>` : ""}
+        </div>`).join("") || `<div class="card">Aucune formation listée.</div>`;
+    }
+
+    function switchMainTab(tab) {
+      ["accueil", "ressources", "formation", "profil", "admin"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      ["accueil", "ressources", "formation", "profil"].forEach(t => {
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "admin") loadAdmin();
+    }
+
+    // ===================== ESPACE ADMIN =====================
+    async function loadAdmin() {
+      const data = await apiCall({ action: "getAdminData", login: session.login, pin: session.pin });
+      if (!data.ok) { alert(data.error); return; }
+      adminData = data;
+      renderAdminCommandes();
+      renderAdminBenevoles();
+      renderAdminAjustements();
+      renderAdminBoutique();
+      renderAdminParametres();
+    }
+
+    function switchAdminTab(tab, btn) {
+      ["commandes", "benevoles", "ajustements", "boutique", "parametres"].forEach(t => {
+        document.getElementById("admin-" + t).classList.toggle("hidden", t !== tab);
+      });
+      btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function renderAdminCommandes() {
+      const pending = adminData.commandes.filter(c => c.statut === "Demandé");
+      const history = adminData.commandes.filter(c => c.statut !== "Demandé");
+      const pendingHtml = pending.map(c => `
+        <div class="card">
+          <strong>${c.nom}</strong> — ${c.objet}${c.taille ? " (T. " + c.taille + ")" : ""} (${c.cout} pts)
+          <div style="font-size:12px; color:var(--muted); margin:4px 0 8px;">${c.date}</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-ok btn-sm" onclick="updateOrder('${c.id}','Validé')">Valider</button>
+            <button class="btn-primary btn-sm" style="width:auto; margin:0;" onclick="updateOrder('${c.id}','Remis')">Remettre</button>
+            <button class="btn-danger btn-sm" onclick="updateOrder('${c.id}','Refusé')">Refuser</button>
+          </div>
+        </div>`).join("") || `<div class="card">Aucune commande en attente.</div>`;
+
+      const histHtml = history.map(c => `
+        <div class="row-between">
+          <div>
+            <strong>${c.nom}</strong> · ${c.objet}${c.taille ? " (T." + c.taille + ")" : ""}
+            <div style="font-size:11px; color:var(--muted);">Traité par ${c.traitePar || "-"} · ${c.dateTraitement || "-"}</div>
+          </div>
+          <span class="badge">${c.statut}</span>
+        </div>`).join("") || `<div style="font-size:13px; color:var(--muted);">Aucun historique.</div>`;
+
+      document.getElementById("admin-commandes").innerHTML =
+        `<div class="section-title">En attente</div>${pendingHtml}
+         <div class="section-title">Historique traité</div><div class="card">${histHtml}</div>`;
+    }
+
+    async function updateOrder(orderId, statut) {
+      const res = await apiCall({ action: "updateOrderStatus", login: session.login, pin: session.pin, orderId, statut });
+      if (!res.ok) alert(res.error);
+      await loadAdmin();
+    }
+
+    function renderAdminBenevoles() {
+      document.getElementById("admin-benevoles").innerHTML = adminData.utilisateurs.map(u => `
+        <div class="card row-between" style="border:none;">
+          <div>
+            <strong>${u.prenom} ${u.nom}</strong>
+            <div style="font-size:12px; color:var(--muted);">${u.login} · ${u.email || "sans e-mail"}</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select style="width:auto; padding:6px; font-size:12px;" onchange="changeRole('${u.id}', this.value)">
+              <option value="Bénévole" ${u.role === "Bénévole" ? "selected" : ""}>Bénévole</option>
+              <option value="Admin" ${u.role === "Admin" || u.role === "SuperAdmin" ? "selected" : ""}>Admin</option>
+            </select>
+            <button class="btn-outline btn-sm" onclick="resetPin('${u.id}')">PIN</button>
+          </div>
+        </div>`).join("");
+    }
+
+    async function changeRole(userId, role) {
+      const res = await apiCall({ action: "updateUserRole", login: session.login, pin: session.pin, userId, role });
+      if (!res.ok) alert(res.error);
+    }
+
+    async function resetPin(userId) {
+      const res = await apiCall({ action: "resetUserPin", login: session.login, pin: session.pin, userId });
+      if (!res.ok) alert(res.error);
+      else alert("Nouveau code PIN généré : " + res.newPin);
+    }
+
+    function renderAdminAjustements() {
+      const opts = adminData.utilisateurs.map(u => `<option value="${u.id}|${u.prenom} ${u.nom}">${u.prenom} ${u.nom}</option>`).join("");
+      const hist = adminData.ajustements.map(a => `
+        <div class="row-between">
+          <div>
+            <strong>${a.nom}</strong> (${a.points > 0 ? "+" : ""}${a.points} pts)
+            <div style="font-size:11px; color:var(--muted);">${a.motif} · par ${a.ajoutePar || "-"} le ${a.date}</div>
+          </div>
+        </div>`).join("") || `<div style="font-size:13px; color:var(--muted);">Aucun ajustement.</div>`;
+
+      document.getElementById("admin-ajustements").innerHTML = `
+        <div class="card">
+          <label>Bénévole</label><select id="adj-user">${opts}</select>
+          <label>Points (+ ou -)</label><input id="adj-pts" type="number" placeholder="ex. 10 ou -5" />
+          <label>Motif</label><input id="adj-motif" type="text" placeholder="Raison de l'ajustement" />
+          <button class="btn-primary" onclick="submitAdjustment()">Ajouter l'ajustement</button>
+        </div>
+        <div class="section-title">Historique des ajustements</div>
+        <div class="card">${hist}</div>`;
+    }
+
+    async function submitAdjustment() {
+      const [userId, nom] = document.getElementById("adj-user").value.split("|");
+      const points = Number(document.getElementById("adj-pts").value);
+      const motif = document.getElementById("adj-motif").value.trim();
+      const res = await apiCall({ action: "addAdjustment", login: session.login, pin: session.pin, userId, nom, points, motif });
+      if (!res.ok) alert(res.error);
+      else await loadAdmin();
+    }
+
+    function renderAdminBoutique() {
+      const items = adminData.catalogue.map(i => `
+        <div class="card row-between" style="border:none;">
+          <div>
+            <strong>${i.nom}</strong> (${i.cout} pts · ${i.categorie})
+            <div style="font-size:11px; color:var(--muted);">Tailles : ${i.tailles || "aucune"} · Actif : ${i.actif}</div>
+          </div>
+          <button class="btn-outline btn-sm" onclick="toggleItem('${i.id}','${i.actif === "Oui" ? "Non" : "Oui"}')">${i.actif === "Oui" ? "Désactiver" : "Activer"}</button>
+        </div>`).join("");
+
+      document.getElementById("admin-boutique").innerHTML = `
+        <div class="card">
+          <label>Catégorie</label>
+          <select id="cat-cat"><option>Goodies</option><option>Formation</option><option>Uniforme</option></select>
+          <label>Nom</label><input id="cat-nom" type="text" />
+          <label>Description</label><input id="cat-desc" type="text" />
+          <label>Coût (pts)</label><input id="cat-cout" type="number" />
+          <label>URL Image (optionnel)</label><input id="cat-img" type="url" />
+          <label>Tailles disponibles (séparées par virgules, optionnel)</label><input id="cat-tailles" type="text" placeholder="S, M, L, XL" />
+          <button class="btn-primary" onclick="addCatalogueItem()">Ajouter l'article</button>
+        </div>
+        <div class="section-title">Articles existants</div>${items}`;
+    }
+
+    async function addCatalogueItem() {
+      const res = await apiCall({
+        action: "saveCatalogueItem", login: session.login, pin: session.pin,
+        categorie: document.getElementById("cat-cat").value,
+        nom: document.getElementById("cat-nom").value.trim(),
+        description: document.getElementById("cat-desc").value.trim(),
+        cout: Number(document.getElementById("cat-cout").value),
+        imageUrl: document.getElementById("cat-img").value.trim(),
+        tailles: document.getElementById("cat-tailles").value.trim(),
+        actif: "Oui"
+      });
+      if (!res.ok) alert(res.error);
+      else await loadAdmin();
+    }
+
+    async function toggleItem(id, actif) {
+      const item = adminData.catalogue.find(i => i.id === id);
+      if (!item) return;
+      await apiCall({ action: "saveCatalogueItem", login: session.login, pin: session.pin, ...item, actif });
+      await loadAdmin();
+    }
+
+    function renderAdminParametres() {
+      const p = adminData.parametres || {};
+      document.getElementById("admin-parametres").innerHTML = `
+        <div class="card">
+          <label>Notifications e-mail</label>
+          <select id="par-notifs">
+            <option value="Oui" ${String(p.NOTIFS_ACTIVES).toLowerCase() === "oui" ? "selected" : ""}>Activées (Oui)</option>
+            <option value="Non" ${String(p.NOTIFS_ACTIVES).toLowerCase() === "non" ? "selected" : ""}>Désactivées (Non)</option>
+          </select>
+          <label>E-mail de l'antenne (admin)</label>
+          <input id="par-email" type="email" value="${p.ADMIN_EMAIL || ""}" />
+          <label>Date de début du décompte des points</label>
+          <input id="par-date" type="date" value="${String(p.DATE_DEBUT_DECOMPTE || "2027-01-01").slice(0,10)}" />
+          <button class="btn-primary" onclick="saveParams()">Enregistrer les paramètres</button>
+        </div>`;
+    }
+
+    async function saveParams() {
+      const res = await apiCall({
+        action: "saveParametres", login: session.login, pin: session.pin,
+        parametres: {
+          NOTIFS_ACTIVES: document.getElementById("par-notifs").value,
+          ADMIN_EMAIL: document.getElementById("par-email").value.trim(),
+          DATE_DEBUT_DECOMPTE: document.getElementById("par-date").value
+        }
+      });
+      if (!res.ok) alert(res.error);
+      else alert("Paramètres enregistrés !");
+    }
+
+    // Démarrage automatique si session enregistrée
+    if (session) {
+      apiCall({ action: "login", login: session.login, pin: session.pin }).then(d => {
+        if (d.ok) { currentUser = d.user; loadApp(); }
+        else logout();
+      });
+    }
+  </script>
+</body>
+</html>
