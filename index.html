@@ -676,30 +676,33 @@ if (firstAllowedBtn) switchAdminTab(firstAllowedBtn.key, firstAllowedBtn.btn);
     }
 
     function renderAdminBenevoles() {
-      document.getElementById("admin-benevoles").innerHTML = adminData.utilisateurs.map(u => `
-        <div class="card">
-          <div class="row-between" style="border:none; padding:0;">
-            <div style="min-width:0;">
-              <strong>${u.prenom} ${u.nom}</strong>
-              ${u.solde != null ? `<span class="pill-pts" style="padding:2px 8px; font-size:11px; margin-left:4px;">${u.solde} pts</span>` : ""}
-              <div style="font-size:12px; color:var(--muted); word-break:break-all;">${u.login} · ${u.email || "sans e-mail"}</div>
-            </div>
-            const canEditRoles = (adminData.permissions || []).includes("roles");
-const roleControl = canEditRoles
-  ? `<select style="width:auto; padding:6px 8px; font-size:12px; flex-shrink:0;" onchange="changeRole('${u.id}', this.value)">
-      <option value="Bénévole" ${u.role === "Bénévole" ? "selected" : ""}>Bénévole</option>
-      <option value="Admin Bureau" ${u.role === "Admin Bureau" ? "selected" : ""}>Admin Bureau</option>
-      <option value="Admin Opé" ${u.role === "Admin Opé" ? "selected" : ""}>Admin Opé</option>
-      <option value="Admin Tech" ${u.role === "Admin Tech" ? "selected" : ""}>Admin Tech</option>
-    </select>`
-  : `<span class="badge">${u.role}</span>`;
+  const canEditRoles = (adminData.permissions || []).includes("roles");
+  document.getElementById("admin-benevoles").innerHTML = adminData.utilisateurs.map(u => {
+    const roleControl = canEditRoles
+      ? `<select style="width:auto; padding:6px 8px; font-size:12px; flex-shrink:0;" onchange="changeRole('${u.id}', this.value)">
+          <option value="Bénévole" ${u.role === "Bénévole" ? "selected" : ""}>Bénévole</option>
+          <option value="Admin Bureau" ${u.role === "Admin Bureau" ? "selected" : ""}>Admin Bureau</option>
+          <option value="Admin Opé" ${u.role === "Admin Opé" ? "selected" : ""}>Admin Opé</option>
+          <option value="Admin Tech" ${u.role === "Admin Tech" ? "selected" : ""}>Admin Tech</option>
+        </select>`
+      : `<span class="badge">${u.role}</span>`;
+    return `
+      <div class="card">
+        <div class="row-between" style="border:none; padding:0;">
+          <div style="min-width:0;">
+            <strong>${u.prenom} ${u.nom}</strong>
+            ${u.solde != null ? `<span class="pill-pts" style="padding:2px 8px; font-size:11px; margin-left:4px;">${u.solde} pts</span>` : ""}
+            <div style="font-size:12px; color:var(--muted); word-break:break-all;">${u.login} · ${u.email || "sans e-mail"}</div>
           </div>
-          <div class="admin-actions">
-            <button class="btn-outline btn-sm" onclick="adminEditEmail('${u.id}', '${(u.email || "").replace(/'/g, "\\'")}')">E-mail</button>
-            <button class="btn-outline btn-sm" onclick="resetPin('${u.id}')">Nouveau PIN</button>
-          </div>
-        </div>`).join("");
-    }
+          ${roleControl}
+        </div>
+        <div class="admin-actions">
+          <button class="btn-outline btn-sm" onclick="adminEditEmail('${u.id}', '${(u.email || "").replace(/'/g, "\\'")}')">E-mail</button>
+          <button class="btn-outline btn-sm" onclick="resetPin('${u.id}')">Nouveau PIN</button>
+        </div>
+      </div>`;
+  }).join("");
+}
 
     async function adminEditEmail(userId, currentEmail) {
       const newEmail = prompt("Adresse e-mail du bénévole :", currentEmail);
