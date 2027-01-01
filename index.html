@@ -120,9 +120,22 @@
     .item-card { display: flex; gap: 10px; align-items: center; padding: 8px 10px; margin-bottom: 8px; }
     .item-img { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; background: #f1f5f9; flex-shrink: 0; }
     .item-info { flex: 1; min-width: 0; }
-    .item-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .item-cat { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--orange); line-height: 1; }
-    .item-name { font-size: 13px; font-weight: 700; margin: 1px 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 2px; }
+    .item-head-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .item-name { font-size: 13px; font-weight: 700; margin: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-cat {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      color: var(--navy);            /* Texte foncé lisible */
+      background: #ffffff;           /* Fond blanc net qui ressort sur l'encart */
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
     .item-desc { font-size: 11px; color: var(--muted); margin: 0; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-footer { display: flex; gap: 6px; align-items: center; margin-top: 3px; }
     .item-footer .btn-order { margin-left: auto; padding: 4px 10px; font-size: 12px; }
@@ -500,14 +513,11 @@
           ${img}
           <div class="item-info">
             <div class="item-head">
-              <div class="item-cat">${item.categorie}</div>
-              <span class="badge">${item.cout} pts</span>
-            </div>
-            <div class="item-name">${item.nom}</div>
-            <div class="item-desc">${item.description}</div>
-            <div class="item-footer">
-              ${sizeSelect}
-              <button class="btn-accent btn-sm btn-order" ${disabled} onclick="orderItem('${item.id}', ${item.tailles.length > 0})">Commander</button>
+              <div class="item-name">${item.nom}</div>
+              <div class="item-head-right">
+                <span class="item-cat">${item.categorie}</span>
+                <span class="badge">${item.cout} pts</span>
+              </div>
             </div>
           </div>
         </div>`;
