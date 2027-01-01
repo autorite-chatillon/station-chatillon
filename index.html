@@ -592,21 +592,22 @@
 function switchMainTab(tab, refresh = true) {
   localStorage.setItem("sc_last_tab", tab);
 
-  // 1. Afficher le bon onglet et cacher les autres
-  ["accueil", "boutique", "ressources", "admin"].forEach(t => {
+  ["accueil", "docs", "formation", "profil", "admin"].forEach(t => {
     const panel = document.getElementById("tab-" + t);
     if (panel) panel.classList.toggle("hidden", t !== tab);
+  });
 
+  ["accueil", "docs", "formation", "profil"].forEach(t => {
     const btn = document.getElementById("nav-" + t);
     if (btn) btn.classList.toggle("active", t === tab);
   });
 
-  // 2. Rafraîchir en arrière-plan à chaque clic utilisateur
-  if (refresh && session) {
+  if (tab === "admin") {
+    loadAdmin();
+  } else if (refresh && session) {
     refreshAppSilently();
   }
 }
-
 async function refreshAppSilently() {
   const data = await apiCall({ action: "getVolunteerData", login: session.login, pin: session.pin }, false);
   if (data && data.ok) {
