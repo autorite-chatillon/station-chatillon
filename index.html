@@ -480,7 +480,7 @@
     }
 
     function renderShopCatalogue() {
-      const list = volunteerData.catalogue;
+      const list = [...(volunteerData.catalogue || [])].sort((a, b) => (Number(a.cout) || 0) - (Number(b.cout) || 0));
       const solde = volunteerData.activite.solde;
       if (!list.length) {
         document.getElementById("shop-catalogue").innerHTML = `<div class="card">Aucun article disponible pour le moment.</div>`;
@@ -589,16 +589,23 @@
         </div>`).join("");
     }
 
-    function switchMainTab(tab) {
-      localStorage.setItem("sc_last_tab", tab);
-      ["accueil", "docs", "formation", "profil", "admin"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
-      });
-      ["accueil", "docs", "formation", "profil"].forEach(t => {
-        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
-      });
-      if (tab === "admin") loadAdmin();
-    }
+   function switchMainTab(tab, refresh = true) {
+  // ... garde ton code existant qui affiche le bon onglet et sauvegarde sc_last_tab ...
+  localStorage.setItem("sc_last_tab", tab);
+
+  // Rafraîchit en arrière-plan à chaque clic utilisateur sur un onglet
+  if (refresh && session) {
+    refreshAppSilently();
+  }
+}
+
+async function refreshAppSilently() {
+  const data = await apiCall({ action: "getVolunteerData", login: session.login, pin: session.pin }, false);
+  if (data && data.ok) {
+    volunteerData = data;
+    renderApp();
+  }
+}
 
     // ===================== ESPACE ADMIN =====================
     async function loadAdmin() {
