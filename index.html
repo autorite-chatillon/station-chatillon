@@ -58,7 +58,24 @@
   height: auto;
   border-radius: 20px;
 }
-    
+    .splash-title {
+  margin-top: 18px;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  width: 0;
+  /* 17 caractères = 17 étapes pour un déroulement lettre par lettre */
+  animation: splashTypewriter 1.6s steps(17, end) 0.2s forwards;
+}
+
+@keyframes splashTypewriter {
+  from { width: 0; }
+  to { width: 100%; max-width: 310px; }
+}
     /* Spinner / Cercle qui tourne sur fond flouté */
     .spinner {
       width: 38px; height: 38px; border: 3px solid rgba(30, 58, 138, 0.18);
@@ -260,9 +277,10 @@
 </head>
 <body>
 
-  <!-- ===================== ÉCRAN DE DÉMARRAGE (SPLASH) ===================== -->
+<!-- ===================== ÉCRAN DE DÉMARRAGE (SPLASH) ===================== -->
   <div id="splash-screen">
     <img src="icon-512.png" alt="Station Châtillon" />
+    <div class="splash-title">STATION CHATILLON</div>
   </div>
   
   <!-- ===================== LOADER GLOBAL FLOUTÉ (SPINNER) ===================== -->
@@ -486,9 +504,16 @@
     }
 
     function showView(id) {
-      ["view-login", "view-email", "view-app"].forEach(v => document.getElementById(v).classList.add("hidden"));
-      document.getElementById(id).classList.remove("hidden");
-      document.getElementById("bottom-nav").classList.toggle("hidden", id !== "view-app");
+      ["view-login", "view-email", "view-app"].forEach(v => {
+        const el = document.getElementById(v);
+        if (el) el.classList.add("hidden");
+      });
+      const target = document.getElementById(id);
+      if (target) target.classList.remove("hidden");
+
+      const nav = document.getElementById("bottom-nav");
+      if (nav) nav.classList.toggle("hidden", id !== "view-app");
+
       hideSplash();
     }
 
