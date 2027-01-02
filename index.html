@@ -41,7 +41,7 @@
 #splash-screen {
   position: fixed;
   inset: 0;
-  background: var(--navy); /* Même bleu que le fond de ton logo */
+  background: #0C1B3D; /* Même bleu que le fond de ton logo */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -453,6 +453,7 @@
   background: #b91c1c;   /* Même couleur que le texte actif */
 }
 
+  setTimeout(hideSplash, 4000);
   <script src="profil.js"></script>
   <script src="ressources.js"></script>
   <script src="formation.js"></script>
@@ -488,6 +489,7 @@
       ["view-login", "view-email", "view-app"].forEach(v => document.getElementById(v).classList.add("hidden"));
       document.getElementById(id).classList.remove("hidden");
       document.getElementById("bottom-nav").classList.toggle("hidden", id !== "view-app");
+      hideSplash();
     }
 
 function hideSplash() {
