@@ -33,10 +33,32 @@
       --radius: 16px;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; -webkit-font-smoothing: antialiased; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 105px; -webkit-font-smoothing: antialiased; }
     .container { max-width: 500px; margin: 0 auto; padding: 18px 16px; }
     .hidden { display: none !important; }
 
+/* Écran de démarrage (première ouverture uniquement) */
+#splash-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--navy); /* Même bleu que le fond de ton logo */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.35s ease;
+}
+#splash-screen.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+#splash-screen img {
+  width: 140px;
+  height: auto;
+  border-radius: 20px;
+}
+    
     /* Spinner / Cercle qui tourne sur fond flouté */
     .spinner {
       width: 38px; height: 38px; border: 3px solid rgba(30, 58, 138, 0.18);
@@ -93,12 +115,38 @@
     .tile { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 8px; text-align: center; }
     .tile .num { font-size: 22px; font-weight: 800; color: var(--blue); }
     .tile .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; font-weight: 500; }
-    .badges-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 4px; }
-    .badge-chip {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: #fff7ed; color: #c2410c; border: 1px solid #fdba74;
-      border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
-    }
+    #badges-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 10px;
+}
+.badge-tile {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.badge-tile-icon {
+  font-size: 26px;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+.badge-tile-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+}
+.badge-tile-desc {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.25;
+}
     .link-btn { display: inline-block; color: var(--blue-bright); font-size: 13px; font-weight: 600; text-decoration: none; margin: 8px 0 14px; cursor: pointer; background: none; border: none; padding: 0; }
 
     /* Cards & Lists */
@@ -143,6 +191,36 @@
     .badge.ok { background: #d1fae5; color: #065f46; }
     .badge.warn { background: #fef3c7; color: #92400e; }
     .badge.err { background: #fee2e2; color: #991b1b; }
+    /* Couleurs des pastilles de catégorie */
+.item-cat.cat-default {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+.item-cat.cat-goodies {
+  background: #f3e8ff;
+  color: #6b21a8;
+  border-color: #d8b4fe;
+}
+.item-cat.cat-uniforme {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #93c5fd;
+}
+.item-cat.cat-formation {
+  background: #ffedd5;
+  color: #c2410c;
+  border-color: #fdba74;
+}
+
+/* Points mis en avant */
+.badge.badge-pts {
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 11px;
+  padding: 2px 9px;
+}
 
     /* Stats Grid */
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
@@ -182,6 +260,11 @@
 </head>
 <body>
 
+  <!-- ===================== ÉCRAN DE DÉMARRAGE (SPLASH) ===================== -->
+  <div id="splash-screen">
+    <img src="icon-512.png" alt="Station Châtillon" />
+  </div>
+  
   <!-- ===================== LOADER GLOBAL FLOUTÉ (SPINNER) ===================== -->
   <div id="loader-overlay" class="loader-overlay hidden">
     <div class="spinner"></div>
@@ -312,13 +395,63 @@
     </div>
   </div>
 
-  <!-- ===================== NAVIGATION DU BAS ===================== -->
-  <div id="bottom-nav" class="bottom-nav hidden">
-    <button id="nav-accueil" class="active" onclick="switchMainTab('accueil')"><span>🏠</span><span>Accueil</span></button>
-    <button id="nav-docs" onclick="switchMainTab('docs')"><span>📁</span><span>Ressources</span></button>
-    <button id="nav-formation" onclick="switchMainTab('formation')"><span>🎓</span><span>Formation</span></button>
-    <button id="nav-profil" onclick="switchMainTab('profil')"><span>👤</span><span>Profil</span></button>
-  </div>
+  /* Barre de navigation flottante (style pilule) */
+.bottom-nav.hidden { display: none !important; }
+.bottom-nav {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 460px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 999px;
+  padding: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  z-index: 1000;
+}
+
+.bottom-nav button {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bottom-nav button.active {
+  background: #fee2e2;   /* Remplace par #dbeafe si tu préfères bleu */
+  color: #b91c1c;        /* Remplace par var(--blue) si tu préfères bleu */
+}
+
+.bottom-nav button.active::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #b91c1c;   /* Même couleur que le texte actif */
+}
 
   <script src="profil.js"></script>
   <script src="ressources.js"></script>
@@ -357,6 +490,13 @@
       document.getElementById("bottom-nav").classList.toggle("hidden", id !== "view-app");
     }
 
+function hideSplash() {
+  const splash = document.getElementById("splash-screen");
+  if (!splash) return;
+  splash.classList.add("fade-out");
+  setTimeout(() => splash.remove(), 350);
+}
+    
     function formatDateFR(dateStr) {
       if (!dateStr) return "";
       const parts = String(dateStr).slice(0, 10).split("-");
@@ -417,7 +557,7 @@
       if (savedTab === "admin" && !["Admin Bureau", "Admin Opé", "Admin Tech"].includes(currentUser.role)) {
         switchMainTab("accueil");
       } else {
-        switchMainTab(savedTab);
+        switchMainTab(savedTab, false);;
       }
     }
 
@@ -431,10 +571,14 @@
       document.getElementById("tile-social").textContent = a.maraudes;
       document.getElementById("tile-antenne").textContent = a.reunions + a.desinfections + a.manoeuvres + a.formations;
 
-      const badges = volunteerData.badges || [];
-      document.getElementById("badges-list").innerHTML = badges.map(b =>
-        `<span class="badge-chip" title="${b.desc || ""}">${b.icon} ${b.nom}</span>`
-      ).join("");
+     const badges = volunteerData.badges || [];
+document.getElementById("badges-list").innerHTML = badges.map(b =>
+  `<div class="badge-tile">
+    <div class="badge-tile-icon">${b.icon}</div>
+    <div class="badge-tile-title">${b.nom}</div>
+    <div class="badge-tile-desc">${b.desc || ""}</div>
+  </div>`
+).join("");
 
       document.getElementById("prof-login").textContent = currentUser.login;
       document.getElementById("prof-email").textContent = currentUser.email || "-";
@@ -509,14 +653,19 @@
         const disabled = canAfford ? "" : "disabled";
         const cardClass = canAfford ? "card item-card card-affordable" : "card item-card";
         const img = item.imageUrl ? `<img class="item-img" src="${item.imageUrl}" alt="">` : "";
+        const cat = (item.categorie || "").toLowerCase();
+let catClass = "cat-default";
+if (cat.includes("goodies")) catClass = "cat-goodies";
+else if (cat.includes("uniforme")) catClass = "cat-uniforme";
+else if (cat.includes("formation")) catClass = "cat-formation";
 return `<div class="${cardClass}">
           ${img}
           <div class="item-info">
             <div class="item-head">
               <div class="item-name">${item.nom}</div>
               <div class="item-head-right">
-                <span class="item-cat">${item.categorie}</span>
-                <span class="badge">${item.cout} pts</span>
+                <span class="item-cat ${catClass}">${item.categorie}</span>
+                <span class="badge badge-pts">${item.cout} pts</span>
               </div>
             </div>
             <div class="item-desc">${item.description}</div>
